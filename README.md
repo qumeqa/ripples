@@ -1,4 +1,9 @@
-# <img src="https://raw.githubusercontent.com/qumeqa/ripples/main/assets/logo.png" alt="" width="32" height="32"> Ripples.js
+# Ripples.js
+
+[![npm version](https://img.shields.io/npm/v/ripples-js)](https://www.npmjs.com/package/ripples-js)
+[![bundle size](https://img.shields.io/bundlejs/size/ripples-js)](https://bundlejs.com/?q=ripples-js)
+[![npm downloads](https://img.shields.io/npm/dm/ripples-js)](https://www.npmjs.com/package/ripples-js)
+[![license](https://img.shields.io/npm/l/ripples-js)](https://github.com/qumeqa/ripples/blob/main/LICENSE)
 
 Add an interactive WebGL 2 water ripple effect to images, videos, canvases, and CSS backgrounds. Zero dependencies, ~48 KB minified.
 
