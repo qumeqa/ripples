@@ -422,6 +422,8 @@
     }
 
     .stage .webgl-ripples-wrapper {
+      width: 100%;
+      height: 100%;
       max-width: 100%;
       max-height: 100%;
     }
@@ -434,9 +436,22 @@
       max-width: 100%;
     }
 
+    .stage img,
+    .stage video,
+    .stage picture {
+      width: 100%;
+      height: 100%;
+    }
+
+    .stage img,
+    .stage video,
+    .stage picture > img {
+      object-fit: cover;
+    }
+
     .stage picture > img {
       width: 100%;
-      height: auto;
+      height: 100%;
     }
 
     .stage-div {
@@ -1821,18 +1836,6 @@ Ripples.init('#ripples');</code></span>
       let lastStageW = 0;
       let lastStageH = 0;
 
-      function fitMedia() {
-        if (!instance || !instance.backgroundWidth || !instance.backgroundHeight) return;
-        if (mode === 'div' || (mode === 'img' && svgMode && !fileUrl)) return;
-        const sw = stage.clientWidth;
-        const sh = stage.clientHeight;
-        if (!sw || !sh) return;
-        const aspect = instance.backgroundWidth / instance.backgroundHeight;
-        instance.element.style.width = `${Math.round(Math.min(sw, sh * aspect))}px`;
-        instance.element.style.height = 'auto';
-        instance.updateSize();
-      }
-
       function getOpts() {
         return {
           lazy: false,
@@ -1845,7 +1848,6 @@ Ripples.init('#ripples');</code></span>
           lockTouch: document.getElementById('lockTouch').checked,
           live: document.getElementById('live').checked ? 'auto' : false,
           autoPause: document.getElementById('autoPause').checked,
-          onReady: fitMedia,
           onError: (err) => {
             if (!demoPhotoBlocked && !fileUrl && !(mode === 'img' && svgMode) && mode !== 'video' && mode !== 'canvas') {
               demoPhotoBlocked = true;
@@ -2126,8 +2128,11 @@ Ripples.init('#ripples');</code></span>
           resizeTimer = setTimeout(() => {
             lastStageW = stage.clientWidth;
             lastStageH = stage.clientHeight;
-            if (fileUrl || (!demoPhotoBlocked && ((mode === 'img' && !svgMode) || mode === 'picture'))) fitMedia();
-            else mount();
+            if (fileUrl || mode === 'div' || (!demoPhotoBlocked && ((mode === 'img' && !svgMode) || mode === 'picture'))) {
+              if (instance) instance.updateSize();
+            } else {
+              mount();
+            }
           }, 100);
         }).observe(stage);
       }

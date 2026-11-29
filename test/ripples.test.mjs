@@ -749,3 +749,44 @@ test('drop() queues point crater (isTrail=0); pointermove queues continuous caps
 
   r.destroy();
 });
+
+test('img with object-fit: cover preserves height: 100% and computes cover texture boundaries', () => {
+  const gl = fakeGL();
+  const uniforms = new Map();
+  const origUniform2f = gl.uniform2f.bind(gl);
+  gl.uniform2f = (loc, x, y) => {
+    uniforms.set(loc, [x, y]);
+    return origUniform2f(loc, x, y);
+  };
+  const { doc, Ripples } = createEnv({
+    gl,
+    html: '<body><img id="i" src="a.jpg" style="width:100%;height:100%;object-fit:cover"></body>',
+  });
+  const img = doc.getElementById('i');
+  Object.defineProperty(img, 'naturalWidth', { value: 1600, configurable: true });
+  Object.defineProperty(img, 'naturalHeight', { value: 900, configurable: true });
+  Object.defineProperty(img, 'complete', { value: true, configurable: true });
+
+  const r = new Ripples(img, { lazy: false });
+  assert.equal(img.style.height, '100%');
+  assert.equal(img.parentNode.style.height, '100%');
+
+  r.backgroundWidth = 1600;
+  r.backgroundHeight = 900;
+  r._rect = null;
+  r.renderProgram.locations.topLeft = 'topLeft';
+  r.renderProgram.locations.bottomRight = 'bottomRight';
+  r.element.getBoundingClientRect = () => ({ width: 400, height: 400, left: 0, top: 0, right: 400, bottom: 400 });
+  r.computeTextureBoundaries();
+
+  const tl = uniforms.get('topLeft');
+  const br = uniforms.get('bottomRight');
+  // 16:9 image in 1:1 container with cover: crops horizontally, full height [0, 1]
+  assert.ok(tl[0] > 0.2 && tl[0] < 0.25, `expected horizontal crop tlX, got ${tl[0]}`);
+  assert.ok(tl[1] === 0, `expected tlY === 0, got ${tl[1]}`);
+  assert.ok(br[0] > 0.75 && br[0] < 0.8, `expected horizontal crop brX, got ${br[0]}`);
+  assert.ok(br[1] === 1, `expected brY === 1, got ${br[1]}`);
+
+  r.destroy();
+  assert.equal(img.style.height, '100%');
+});

@@ -1,4 +1,4 @@
-/*! Ripples.js v1.2.1 | MIT License */
+/*! Ripples.js v1.2.2 | MIT License */
 (function (root, factory) {
   if (typeof define === 'function' && define.amd) {
     define([], factory);
@@ -512,7 +512,7 @@ fragColor = vec4(col, bg.a);
 }`;
 
 class Ripples {
-  static VERSION = '1.2.1';
+  static VERSION = '1.2.2';
 
   // Soft cap on simultaneously live WebGL contexts (browsers allow ~16 and silently kill the oldest).
   // When exceeded, the least recently used instance that is not animating gives its context back.
@@ -697,12 +697,19 @@ class Ripples {
         wrapComp.display !== 'inline' && wrapComp.display !== 'contents';
       const boxComp = useWrapBox ? wrapComp : comp;
 
+      const objectFit = comp.objectFit || this.mediaElement.style.objectFit;
+      const hasObjectFit = objectFit && objectFit !== 'fill';
+      const explicitHeight = wrapTarget.style.height || this.mediaElement.style.height;
+
       wrapper.style.position = 'relative';
       wrapper.style.isolation = 'isolate';
       wrapper.style.display = boxComp.display === 'inline' ? 'inline-block' : boxComp.display;
       wrapper.style.width = this.fill
         ? (wrapTarget.style.width || this.mediaElement.style.width || (boxComp.width !== '0px' ? '100%' : 'auto'))
         : 'fit-content';
+      if (this.fill && explicitHeight && explicitHeight !== 'auto') {
+        wrapper.style.height = explicitHeight;
+      }
       wrapper.style.maxWidth = '100%';
       wrapper.style.lineHeight = '0';
       wrapper.style.verticalAlign = boxComp.verticalAlign || 'middle';
@@ -728,7 +735,9 @@ class Ripples {
       }
       if (this.fill) {
         this.mediaElement.style.width = '100%';
-        this.mediaElement.style.height = 'auto';
+        this.mediaElement.style.height = (hasObjectFit || (explicitHeight && explicitHeight !== 'auto'))
+          ? '100%'
+          : 'auto';
       }
 
       this.element = wrapper;
@@ -1858,18 +1867,28 @@ class Ripples {
     let brX = 1;
     let brY = 1;
 
+    let fitMode = null;
     if (!this.mediaElement && !this.isAutoAspectRatio) {
-      const rect = this.getRect();
       const style = window.getComputedStyle(this.element);
       const bgSize = (style.backgroundSize || 'cover').split(',')[0].trim();
+      fitMode = (bgSize === 'cover' || bgSize === 'contain') ? bgSize : 'auto';
+    } else if (this.mediaElement) {
+      const objectFit = window.getComputedStyle(this.mediaElement).objectFit || this.mediaElement.style.objectFit;
+      if (objectFit === 'cover' || objectFit === 'contain' || objectFit === 'none' || objectFit === 'scale-down') {
+        fitMode = objectFit;
+      }
+    }
 
+    if (fitMode) {
+      const rect = this.getRect();
       let bgW = this.backgroundWidth;
       let bgH = this.backgroundHeight;
 
-      if (bgSize === 'cover' || bgSize === 'contain') {
-        const scale = bgSize === 'cover'
+      if (fitMode !== 'auto' && fitMode !== 'none') {
+        let scale = fitMode === 'cover'
           ? Math.max(rect.width / bgW, rect.height / bgH)
           : Math.min(rect.width / bgW, rect.height / bgH);
+        if (fitMode === 'scale-down') scale = Math.min(1, scale);
         bgW *= scale;
         bgH *= scale;
       }
