@@ -1,4 +1,4 @@
-/*! Ripples.js v1.2.0 | MIT License */
+/*! Ripples.js v1.2.1 | MIT License */
 (function (root, factory) {
   if (typeof define === 'function' && define.amd) {
     define([], factory);
@@ -24,11 +24,10 @@ const MAX_FRAME_MS = 100;         // after a stall / tab switch never "catch up"
 const MAX_STEPS_PER_FRAME = 8;
 const SETTLE_DECAY_START_MS = 3500; // autoPause: damping starts to ramp up
 const SETTLE_END_MS = 5000;         // autoPause: simulation sleeps
-const SETTLE_FADE = 0.10;           // autoPause: per-step height relaxation reached at the end of the window
+const SETTLE_FADE = 0.12;           // autoPause: peak per-step height relaxation (eased in quadratically)
 const MAX_DROPS_PER_PASS = 32;      // must match MAX_DROPS in DROP_FS
 const MAX_QUEUED_DROPS = 512;
-const TRAIL_SPACING = 0.5;          // max gap between interpolated drops, in drop radii
-const MAX_TRAIL_DROPS = 48;
+const MIN_SEG_LEN_PX = 2;           // collapse ultra-dense coalesced micro-samples below 2 px
 
 function parseDataOptions(element) {
   const options = {};
@@ -257,31 +256,59 @@ coord = vertex * 0.5 + 0.5;
 gl_Position = vec4(vertex, 0.0, 1.0);
 }`;
 
-// Applies up to MAX_DROPS drops in a single pass (additive, so identical to applying them one by one)
+// Applies up to MAX_DROPS volume-conserving drops or continuous capsule wakes in a single pass
 const DROP_FS = `#version 300 es
 precision highp float;
 const float PI = 3.141592653589793;
 const int MAX_DROPS = 32;
 uniform sampler2D uTexture;
-uniform vec4 drops[MAX_DROPS]; // xy = centre (sim uv), z = radius (sim uv), w = strength
+uniform vec4 drops[MAX_DROPS];      // xy = end/centre (sim uv), z = radius (sim uv), w = strength
+uniform vec4 dropStarts[MAX_DROPS]; // xy = start (sim uv), z = isTrail (>0.5 for continuous drag wake)
 uniform int dropCount;
 in vec2 coord;
 out vec4 fragColor;
+
+float dropEnv(float dist, float radius) {
+  float r = clamp(dist / radius, 0.0, 1.0);
+  return 0.5 + 0.5 * cos(r * PI);
+}
+
+// Smooth C1 zero-mean impulse: depresses the centre and displaces a gentle outer rim.
+float dropProfile(float dist, float radius) {
+  float r = clamp(dist / radius, 0.0, 1.0);
+  float env = 0.5 + 0.5 * cos(r * PI);
+  return env * (4.2953 * r * r - 1.0);
+}
 
 void main() {
 vec4 info = texture(uTexture, coord);
 float added = 0.0;
 for (int i = 0; i < dropCount; i++) {
   vec4 d = drops[i];
-  float k = max(0.0, 1.0 - length(d.xy - coord) / d.z);
-  k = 0.5 - cos(k * PI) * 0.5;
+  vec4 s = dropStarts[i];
+  float k;
+  if (s.z > 0.5) {
+    vec2 ba = d.xy - s.xy;
+    float len2 = dot(ba, ba);
+    float dist = len2 > 0.0
+      ? length((coord - s.xy) - ba * clamp(dot(coord - s.xy, ba) / len2, 0.0, 1.0))
+      : length(d.xy - coord);
+    // Exact telescoping capsule difference: behind s.xy dist == length(s.xy - coord), so k == 0
+    k = -(dropEnv(dist, d.z) - dropEnv(length(s.xy - coord), d.z));
+  } else {
+    k = dropProfile(length(d.xy - coord), d.z);
+  }
   added += k * d.w;
 }
 info.r += added;
 fragColor = info;
 }`;
 
-// Isotropic 9-point Laplacian (0.5 * laplacian gives rounder wavefronts and stability limit 2.67).
+// Dispersive capillary-gravity water wave update:
+// - 9-point isotropic Laplacian for gravity restoring force
+// - 25-point isotropic biharmonic (L9^2) for surface-tension capillary dispersion
+// - Kinematic viscosity on velocity (suppresses Nyquist grid noise and softens sharp splashes)
+// - Gentle 4-texel absorbing sponge at outer tank edges to avoid boxy mirror echoes
 const UPDATE_FS = `#version 300 es
 precision highp float;
 uniform sampler2D uTexture;
@@ -289,33 +316,51 @@ uniform float damping;
 uniform float fade;
 out vec4 fragColor;
 
+vec2 simAt(ivec2 p, ivec2 maxP) {
+  return texelFetch(uTexture, clamp(p, ivec2(0), maxP), 0).rg;
+}
+
 void main() {
 ivec2 p = ivec2(gl_FragCoord.xy);
 ivec2 maxP = textureSize(uTexture, 0) - 1;
-ivec2 zero = ivec2(0);
 
 vec4 info = texelFetch(uTexture, p, 0);
-float axis =
-  texelFetch(uTexture, clamp(p + ivec2(-1,  0), zero, maxP), 0).r +
-  texelFetch(uTexture, clamp(p + ivec2( 1,  0), zero, maxP), 0).r +
-  texelFetch(uTexture, clamp(p + ivec2( 0, -1), zero, maxP), 0).r +
-  texelFetch(uTexture, clamp(p + ivec2( 0,  1), zero, maxP), 0).r;
-float diag =
-  texelFetch(uTexture, clamp(p + ivec2(-1, -1), zero, maxP), 0).r +
-  texelFetch(uTexture, clamp(p + ivec2( 1, -1), zero, maxP), 0).r +
-  texelFetch(uTexture, clamp(p + ivec2(-1,  1), zero, maxP), 0).r +
-  texelFetch(uTexture, clamp(p + ivec2( 1,  1), zero, maxP), 0).r;
+float hc = info.r;
+vec2 a1 =
+  simAt(p + ivec2(-1,  0), maxP) + simAt(p + ivec2( 1,  0), maxP) +
+  simAt(p + ivec2( 0, -1), maxP) + simAt(p + ivec2( 0,  1), maxP);
+vec2 d1 =
+  simAt(p + ivec2(-1, -1), maxP) + simAt(p + ivec2( 1, -1), maxP) +
+  simAt(p + ivec2(-1,  1), maxP) + simAt(p + ivec2( 1,  1), maxP);
+float a2 =
+  simAt(p + ivec2(-2,  0), maxP).r + simAt(p + ivec2( 2,  0), maxP).r +
+  simAt(p + ivec2( 0, -2), maxP).r + simAt(p + ivec2( 0,  2), maxP).r;
+float k2 =
+  simAt(p + ivec2(-2, -1), maxP).r + simAt(p + ivec2( 2, -1), maxP).r +
+  simAt(p + ivec2(-2,  1), maxP).r + simAt(p + ivec2( 2,  1), maxP).r +
+  simAt(p + ivec2(-1, -2), maxP).r + simAt(p + ivec2( 1, -2), maxP).r +
+  simAt(p + ivec2(-1,  2), maxP).r + simAt(p + ivec2( 1,  2), maxP).r;
+float c2 =
+  simAt(p + ivec2(-2, -2), maxP).r + simAt(p + ivec2( 2, -2), maxP).r +
+  simAt(p + ivec2(-2,  2), maxP).r + simAt(p + ivec2( 2,  2), maxP).r;
 
-float laplacian = (4.0 * axis + diag - 20.0 * info.r) / 6.0;
-info.g += laplacian * 0.5;
-info.g *= damping;
+float lapH = (4.0 * a1.r + d1.r - 20.0 * hc) / 6.0;
+float lapV = (4.0 * a1.g + d1.g - 20.0 * info.g) / 6.0;
+float biharmonic = (468.0 * hc - 144.0 * a1.r - 8.0 * d1.r + 18.0 * a2 + 8.0 * k2 + c2) / 36.0;
+
+info.g += 0.33 * lapH - 0.028 * biharmonic + 0.028 * lapV;
+
+int edgeDist = min(min(p.x, maxP.x - p.x), min(p.y, maxP.y - p.y));
+float edgeDamp = mix(0.90, 1.0, clamp(float(edgeDist) * 0.25, 0.0, 1.0));
+info.g *= damping * edgeDamp;
+
 info.r += info.g;
 info.r *= fade; // 1.0 normally; < 1.0 only while the simulation is settling to sleep
 fragColor = info;
 }`;
 
-// Central-difference gradient of the height field, computed once per frame at simulation
-// resolution (256x256 by default: practically free). Exact texel fetches, clamp-to-edge.
+// 4th-order central-difference gradient of the height field, computed once per frame at
+// simulation resolution. Preserves crisp capillary crests while suppressing 2-texel Nyquist noise.
 const GRADIENT_FS = `#version 300 es
 precision highp float;
 uniform sampler2D uTexture;
@@ -324,11 +369,16 @@ out vec4 fragColor;
 void main() {
 ivec2 p = ivec2(gl_FragCoord.xy);
 ivec2 maxP = textureSize(uTexture, 0) - 1;
-float hL = texelFetch(uTexture, ivec2(max(p.x - 1, 0), p.y), 0).r;
-float hR = texelFetch(uTexture, ivec2(min(p.x + 1, maxP.x), p.y), 0).r;
-float hD = texelFetch(uTexture, ivec2(p.x, max(p.y - 1, 0)), 0).r;
-float hU = texelFetch(uTexture, ivec2(p.x, min(p.y + 1, maxP.y)), 0).r;
-fragColor = vec4(hR - hL, hU - hD, 0.0, 0.0);
+ivec2 zero = ivec2(0);
+float hL1 = texelFetch(uTexture, clamp(p + ivec2(-1, 0), zero, maxP), 0).r;
+float hR1 = texelFetch(uTexture, clamp(p + ivec2( 1, 0), zero, maxP), 0).r;
+float hL2 = texelFetch(uTexture, clamp(p + ivec2(-2, 0), zero, maxP), 0).r;
+float hR2 = texelFetch(uTexture, clamp(p + ivec2( 2, 0), zero, maxP), 0).r;
+float hD1 = texelFetch(uTexture, clamp(p + ivec2(0, -1), zero, maxP), 0).r;
+float hU1 = texelFetch(uTexture, clamp(p + ivec2(0,  1), zero, maxP), 0).r;
+float hD2 = texelFetch(uTexture, clamp(p + ivec2(0, -2), zero, maxP), 0).r;
+float hU2 = texelFetch(uTexture, clamp(p + ivec2(0,  2), zero, maxP), 0).r;
+fragColor = vec4((8.0 * (hR1 - hL1) - (hR2 - hL2)) / 6.0, (8.0 * (hU1 - hD1) - (hU2 - hD2)) / 6.0, 0.0, 0.0);
 }`;
 
 const RENDER_VS = `#version 300 es
@@ -351,7 +401,7 @@ const RENDER_FS = `#version 300 es
 precision highp float;
 uniform sampler2D samplerBackground;
 uniform sampler2D samplerGradient;
-uniform float deltaSq;
+uniform float texelSize;
 uniform float perturbance;
 uniform float specular;
 uniform float hasWaves;
@@ -359,10 +409,12 @@ in vec2 ripplesCoord;
 in vec2 backgroundCoord;
 out vec4 fragColor;
 
-const vec2 LIGHT_DIR = vec2(-0.5144957554, 0.8574929257); // normalize(vec2(-0.6, 1.0))
+const vec3 HALF_DIR = vec3(-0.2731503434, 0.3869629865, 0.8807091103); // normalize(normalize(vec3(-0.48, 0.68, 0.55)) + vec3(0, 0, 1))
+const float FLAT_SHARP = 0.0048190844; // pow(HALF_DIR.z, 42.0)
+const float FLAT_BROAD = 0.1689097984; // pow(HALF_DIR.z, 14.0)
 
 // Bicubic Catmull-Rom sampling in 9 bilinear taps. The gradient field becomes C1-continuous,
-// so strong waves no longer show the texel grid (faceting / pixelation) after upscaling.
+// so waves remain silky smooth without showing the simulation texel grid after upscaling.
 vec2 sampleCatmullRom(sampler2D tex, vec2 uv) {
 vec2 texSize = vec2(textureSize(tex, 0));
 vec2 samplePos = uv * texSize;
@@ -411,25 +463,56 @@ if (backgroundCoord.x < 0.0 || backgroundCoord.x > 1.0 || backgroundCoord.y < 0.
 
 vec2 coord = backgroundCoord;
 float spec = 0.0;
+float fresnel = 0.0;
+float caustic = 0.0;
+
 if (hasWaves > 0.5) {
   vec2 grad = sampleCatmullRom(samplerGradient, ripplesCoord);
-  vec2 offset = grad / sqrt(dot(grad, grad) + deltaSq);
-  // Pixels inside the image never sample "outside": clamp to the edge instead of punching holes
-  coord = clamp(backgroundCoord + offset * perturbance, vec2(0.0), vec2(1.0));
+  vec2 slope = grad / (2.0 * texelSize);
+  vec3 N = normalize(vec3(-slope * 0.70, 1.0));
+
+  if (perturbance != 0.0) {
+    // Snell's law refraction for air -> water (n = 1.0 / 1.333 = 0.75)
+    vec3 refracted = refract(vec3(0.0, 0.0, -1.0), N, 0.75);
+    vec2 offset = (refracted.xy / max(-refracted.z, 0.25)) * (perturbance * 2.8);
+    // Pixels inside the image never sample "outside": clamp to the edge instead of punching holes
+    coord = clamp(backgroundCoord + offset, vec2(0.0), vec2(1.0));
+  }
+
   if (specular > 0.0) {
-    float d = max(0.0, dot(offset, LIGHT_DIR));
-    float d2 = d * d;
-    spec = d2 * d2 * specular;
+    float f = 1.0 - clamp(N.z, 0.0, 1.0);
+    fresnel = f * sqrt(f) * 0.20 * min(specular, 1.5);
+
+    float ndh = max(0.0, dot(N, HALF_DIR));
+    float sharp = max(0.0, pow(ndh, 42.0) - FLAT_SHARP);
+    float broad = max(0.0, pow(ndh, 14.0) - FLAT_BROAD);
+    spec = (sharp * 1.05 + broad * 0.28) * specular;
+
+    if (perturbance != 0.0) {
+      // Underwater caustic light & subtle shadow from height-field curvature, tied to specular
+      vec2 gL = texture(samplerGradient, ripplesCoord - vec2(texelSize, 0.0)).rg;
+      vec2 gR = texture(samplerGradient, ripplesCoord + vec2(texelSize, 0.0)).rg;
+      vec2 gD = texture(samplerGradient, ripplesCoord - vec2(0.0, texelSize)).rg;
+      vec2 gU = texture(samplerGradient, ripplesCoord + vec2(0.0, texelSize)).rg;
+      float div = ((gR.x - gL.x) + (gU.y - gD.y)) / (4.0 * texelSize * texelSize);
+      float rawCaustic = -div * 0.0055 * (specular * 5.0) * clamp(abs(perturbance) * 20.0, 0.0, 1.5);
+      caustic = rawCaustic / (1.0 + abs(rawCaustic));
+    }
   }
 }
 
 vec4 bg = textureGrad(samplerBackground, coord, dBx, dBy);
-// bg is premultiplied (see loadImage), so the specular term is scaled by alpha to stay premultiplied
-fragColor = vec4(bg.rgb + spec * bg.a, bg.a);
+// Keep caustic darkening (trough shadow) subtle and transparent while preserving bright light focus
+float causticMul = caustic >= 0.0 ? caustic * 0.42 : caustic * 0.12;
+// bg is premultiplied (see loadImage), so additive/mix terms are scaled by bg.a to stay premultiplied
+vec3 col = bg.rgb * (1.0 + causticMul) + max(0.0, caustic) * 0.06 * bg.a;
+col = mix(col, vec3(0.88, 0.94, 1.0) * bg.a, fresnel);
+col += spec * bg.a;
+fragColor = vec4(col, bg.a);
 }`;
 
 class Ripples {
-  static VERSION = '1.2.0';
+  static VERSION = '1.2.1';
 
   // Soft cap on simultaneously live WebGL contexts (browsers allow ~16 and silently kill the oldest).
   // When exceeded, the least recently used instance that is not animating gives its context back.
@@ -438,7 +521,7 @@ class Ripples {
   static _tick = 0;
 
   static PRESETS = Object.freeze({
-    default: Object.freeze({ perturbance: 0.05, dropRadius: 30, damping: 0.975, speed: 1, specular: 0.2 }),
+    default: Object.freeze({ perturbance: 0.05, dropRadius: 30, damping: 0.975, speed: 1, specular: 0.1 }),
     subtle:  Object.freeze({ perturbance: 0.02, dropRadius: 35, damping: 0.96,  speed: 0.85, specular: false }),
     calm:    Object.freeze({ perturbance: 0.035, dropRadius: 55, damping: 0.985, speed: 0.75, specular: 0.25 }),
     glossy:  Object.freeze({ perturbance: 0.05, dropRadius: 35, damping: 0.98,  speed: 1.15, specular: 0.75 }),
@@ -454,7 +537,7 @@ class Ripples {
     interactive: true,
     lockTouch: false,
     crossOrigin: 'anonymous',
-    specular: 0.2,
+    specular: 0.1,
     damping: 0.975,
     speed: 1,
     autoPause: true,
@@ -559,6 +642,7 @@ class Ripples {
     this.applyMotionPreference();
 
     this.dropData = new Float32Array(MAX_QUEUED_DROPS * 4);
+    this.dropStartData = new Float32Array(MAX_QUEUED_DROPS * 4);
     this.dropCount = 0;
     this.boundariesDirty = true;
     this._rect = null;
@@ -585,7 +669,6 @@ class Ripples {
     this._hasSimData = false;
     this._lastHasWaves = null;
     this._path = [];
-    this._segLen = [];
 
     this.visible = true;
     this.running = true;
@@ -1106,7 +1189,7 @@ class Ripples {
     gl.useProgram(this.renderProgram.id);
     gl.uniform1i(this.renderProgram.locations.samplerBackground, 0);
     gl.uniform1i(this.renderProgram.locations.samplerGradient, 1);
-    gl.uniform1f(this.renderProgram.locations.deltaSq, 4 * texel * texel);
+    gl.uniform1f(this.renderProgram.locations.texelSize, texel);
     gl.uniform1f(this.renderProgram.locations.perturbance, this.perturbance);
     gl.uniform1f(this.renderProgram.locations.specular, this.specularIntensity);
     gl.uniform1f(this.renderProgram.locations.hasWaves, 0.0);
@@ -1563,7 +1646,7 @@ class Ripples {
       if (hasLast) {
         const dx = e.clientX - lastX;
         const dy = e.clientY - lastY;
-        const minDistSq = !this.lockTouch && isTouch ? 256 : 16;
+        const minDistSq = !this.lockTouch && isTouch ? 256 : 4;
         if (dx * dx + dy * dy < minDistSq) return;
       }
       if (!this.gl && !this.activate()) return;
@@ -1586,8 +1669,10 @@ class Ripples {
 
       const rect = this.getRect();
       const effRadius = this.getEffectiveRadius(this.dropRadius, Math.max(rect.width, rect.height));
-      const effStrength = isTouch ? 0.008 : 0.01;
-      this.emitTrail(path, effRadius, effStrength, rect);
+      const baseStrength = isTouch ? 0.024 : 0.030;
+      // Scale move strength mildly for small radii so narrow wakes stay natural and never over-steep
+      const effStrength = baseStrength * Math.sqrt(Math.min(effRadius / 18, 1));
+      this.emitTrail(path, effRadius, effStrength, rect, hasLast);
     };
 
     const onPointerDown = (e) => {
@@ -1628,53 +1713,44 @@ class Ripples {
   }
 
   /**
-   * Places drops along a polyline path (flat [x0, y0, x1, y1, ...] in client px) so that fast
-   * strokes leave a continuous wake instead of isolated "pearls".
-   * A short move (<= half a drop radius) is still one drop of full strength, exactly as before.
-   * For longer moves the energy of the old single drop is spread over the path:
-   * per-drop strength = strength * spacing / min(pathLength, radius).
+   * Emits continuous capsule segments along a polyline path ([x0, y0, x1, y1, ...] in client px)
+   * so pointer drags form a seamless wake with no discrete "bead" circles at any speed.
    */
-  emitTrail(path, radius, strength, rect) {
-    const segs = path.length / 2 - 1;
+  emitTrail(path, radius, strength, rect, hasLast = true) {
     const offX = rect.left + this.borderLeft;
     const offY = rect.top + this.borderTop;
+    const count = path.length / 2;
 
-    let total = 0;
-    const segLen = this._segLen;
-    segLen.length = Math.max(segs, 0);
-    for (let i = 0; i < segs; i++) {
-      segLen[i] = Math.hypot(path[2 * i + 2] - path[2 * i], path[2 * i + 3] - path[2 * i + 1]);
-      total += segLen[i];
-    }
-
-    const endX = path[path.length - 2];
-    const endY = path[path.length - 1];
-    const n = segs > 0
-      ? Math.min(Math.max(Math.ceil(total / (TRAIL_SPACING * radius)), 1), MAX_TRAIL_DROPS)
-      : 1;
-
-    if (n === 1 || total <= 0) {
-      this.queueDrop(endX - offX, endY - offY, radius, strength, rect);
+    if (count <= 1) {
+      this.queueDrop(path[0] - offX, path[1] - offY, radius, strength, rect);
       this.wakeUp();
       return;
     }
 
-    const gap = total / n;
-    const perDrop = strength * gap / Math.min(total, radius);
-    let seg = 0;
-    let segStart = 0;
-    for (let i = 1; i <= n; i++) {
-      const t = gap * i;
-      while (seg < segs - 1 && segStart + segLen[seg] < t) {
-        segStart += segLen[seg];
-        seg++;
-      }
-      const f = segLen[seg] > 0 ? Math.min(Math.max((t - segStart) / segLen[seg], 0), 1) : 1;
-      const x = path[2 * seg] + (path[2 * seg + 2] - path[2 * seg]) * f;
-      const y = path[2 * seg + 1] + (path[2 * seg + 3] - path[2 * seg + 1]) * f;
-      this.queueDrop(x - offX, y - offY, radius, perDrop, rect);
+    let ax = path[0];
+    let ay = path[1];
+    let emitted = false;
+    if (!hasLast) {
+      this.queueDrop(ax - offX, ay - offY, radius, strength, rect);
+      emitted = true;
     }
-    this.wakeUp();
+
+    const minSegSq = MIN_SEG_LEN_PX * MIN_SEG_LEN_PX;
+    for (let i = 1; i < count; i++) {
+      const bx = path[2 * i];
+      const by = path[2 * i + 1];
+      const dx = bx - ax;
+      const dy = by - ay;
+      if (dx === 0 && dy === 0) continue;
+      if (i < count - 1 && dx * dx + dy * dy < minSegSq) continue;
+
+      this.queueDrop(bx - offX, by - offY, radius, strength, rect, ax - offX, ay - offY, true);
+      ax = bx;
+      ay = by;
+      emitted = true;
+    }
+
+    if (emitted) this.wakeUp();
   }
 
   setupObservers() {
@@ -1921,13 +1997,14 @@ class Ripples {
         gl.useProgram(this.updateProgram.id);
         gl.activeTexture(gl.TEXTURE0);
         if (this.autoPause && this.activeTime > SETTLE_DECAY_START_MS) {
-          const decayProgress = Math.min(
+          const t = Math.min(
             (this.activeTime - SETTLE_DECAY_START_MS) / (SETTLE_END_MS - SETTLE_DECAY_START_MS), 1.0
           );
-          gl.uniform1f(this.updateProgram.locations.damping, this.damping * (1.0 - decayProgress * 0.4));
+          const ease = t * t; // zero initial slope so settling begins imperceptibly
+          gl.uniform1f(this.updateProgram.locations.damping, this.damping * (1.0 - ease * 0.25));
           // Damping only kills velocity, which would freeze a leftover static bump that then
-          // "pops" away on clear. Relaxing the height as well lets it fade out invisibly.
-          gl.uniform1f(this.updateProgram.locations.fade, 1.0 - SETTLE_FADE * decayProgress);
+          // "pops" away on clear. Relaxing the height gently lets waves glide out invisibly.
+          gl.uniform1f(this.updateProgram.locations.fade, 1.0 - SETTLE_FADE * ease);
         }
         for (let i = 0; i < steps; i++) {
           gl.bindFramebuffer(gl.FRAMEBUFFER, this.framebuffers[this.bufferWriteIndex]);
@@ -2004,7 +2081,7 @@ class Ripples {
     this.wakeUp();
   }
 
-  queueDrop(x, y, radius, strength, cachedRect) {
+  queueDrop(x, y, radius, strength, cachedRect, startX = x, startY = y, isTrail = false) {
     if (!this.gl || this.destroyed || this.contextLost) return;
 
     const rect = cachedRect || this.getRect();
@@ -2019,6 +2096,7 @@ class Ripples {
     if (this.dropCount >= MAX_QUEUED_DROPS) {
       // Queue full (very long stall): discard the oldest drop
       this.dropData.copyWithin(0, 4, this.dropCount * 4);
+      this.dropStartData.copyWithin(0, 4, this.dropCount * 4);
       this.dropCount--;
     }
 
@@ -2027,6 +2105,10 @@ class Ripples {
     this.dropData[o + 1] = (elHeight * 0.5 - y) / longestSide + 0.5;
     this.dropData[o + 2] = effectiveRadius / longestSide;
     this.dropData[o + 3] = s;
+    this.dropStartData[o] = (startX - elWidth * 0.5) / longestSide + 0.5;
+    this.dropStartData[o + 1] = (elHeight * 0.5 - startY) / longestSide + 0.5;
+    this.dropStartData[o + 2] = isTrail ? 1 : 0;
+    this.dropStartData[o + 3] = 0;
     this.dropCount++;
   }
 
@@ -2036,6 +2118,7 @@ class Ripples {
     const gl = this.gl;
     const locs = this.dropProgram.locations;
     const arrayLoc = locs['drops[0]'] || locs.drops;
+    const startLoc = locs['dropStarts[0]'] || locs.dropStarts;
 
     gl.viewport(0, 0, this.resolution, this.resolution);
     gl.useProgram(this.dropProgram.id);
@@ -2045,6 +2128,7 @@ class Ripples {
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.framebuffers[this.bufferWriteIndex]);
       this.bindTexture(this.textures[this.bufferReadIndex], 0);
       gl.uniform4fv(arrayLoc, this.dropData.subarray(offset * 4, (offset + batch) * 4));
+      gl.uniform4fv(startLoc, this.dropStartData.subarray(offset * 4, (offset + batch) * 4));
       gl.uniform1i(locs.dropCount, batch);
       this.drawQuad();
       this.swapBufferIndices();

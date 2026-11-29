@@ -1351,9 +1351,9 @@
               <button type="button" class="info-btn mono" interestfor="tip-specular" popovertarget="tip-specular" popovertargetaction="show" aria-label="About Specular">i</button>
               <div id="tip-specular" class="tip" popover="hint">Intensity of specular highlights on wave crests.</div>
             </span>
-            <output class="mono" for="specular" id="val-specular">0.2</output>
+            <output class="mono" for="specular" id="val-specular">0.1</output>
           </div>
-          <input type="range" id="specular" min="0" max="2" step="0.05" value="0.2">
+          <input type="range" id="specular" min="0" max="2" step="0.05" value="0.1">
         </div>
       </section>
 
@@ -2067,7 +2067,7 @@ Ripples.init('#ripples');</code></span>
       });
 
       document.getElementById('btn-reset').addEventListener('click', () => {
-        const defaults = { perturbance: '0.05', dropRadius: '30', damping: '0.975', speed: '1', specular: '0.2' };
+        const defaults = { perturbance: '0.05', dropRadius: '30', damping: '0.975', speed: '1', specular: '0.1' };
         for (const [k, v] of Object.entries(defaults)) {
           const input = document.getElementById(k);
           input.value = v;
@@ -2087,7 +2087,7 @@ Ripples.init('#ripples');</code></span>
         if (preset !== 'custom' && preset !== 'default') {
           lines.push(`  preset: '${preset}',`);
         } else {
-          const def = { perturbance: 0.05, dropRadius: 30, damping: 0.975, speed: 1, specular: 0.2 };
+          const def = { perturbance: 0.05, dropRadius: 30, damping: 0.975, speed: 1, specular: 0.1 };
           for (const prop of paramProps) {
             const val = +document.getElementById(prop).value;
             if (val !== def[prop]) lines.push(`  ${prop}: ${val},`);

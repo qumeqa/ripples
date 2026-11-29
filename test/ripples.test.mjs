@@ -654,7 +654,7 @@ test('presets: option, data attribute, precedence, set(), and unknown warning', 
   });
   assert.equal(Ripples.VERSION, pkg.version);
   assert.ok(Object.isFrozen(Ripples.PRESETS));
-  assert.equal(Ripples.DEFAULTS.specular, 0.2);
+  assert.equal(Ripples.DEFAULTS.specular, 0.1);
 
   const [a] = Ripples.autoInit();
   assert.equal(a.dropRadius, Ripples.PRESETS.calm.dropRadius);
@@ -724,5 +724,28 @@ test('getEffectiveRadius scales symmetrically by longest side and clamps to [0.5
   assert.ok(Math.abs(portrait - 30 * (844 / 1200)) < 1e-9);
   assert.equal(r.getEffectiveRadius(30, 200), 15);
   assert.equal(r.getEffectiveRadius(30, 2400), 39);
+  r.destroy();
+});
+
+test('drop() queues point crater (isTrail=0); pointermove queues continuous capsule segments (isTrail=1)', () => {
+  const { w, doc, Ripples } = createEnv({ gl: fakeGL(), html: '<body><div id="a"></div></body>' });
+  const div = doc.getElementById('a');
+  div.getBoundingClientRect = () => ({ width: 400, height: 400, left: 0, top: 0, right: 400, bottom: 400 });
+  const r = new Ripples(div, { lazy: false });
+
+  r.drop(100, 100, 20, 0.14);
+  assert.equal(r.dropCount, 1);
+  assert.equal(r.dropStartData[2], 0, 'point drop uses crater profile (isTrail=0)');
+
+  ptr(w, div, 'pointermove', 50, 50);
+  assert.equal(r.dropCount, 2);
+  assert.equal(r.dropStartData[6], 0, 'initial pointermove without prior point uses point drop');
+
+  ptr(w, div, 'pointermove', 120, 80);
+  assert.equal(r.dropCount, 3);
+  assert.equal(r.dropStartData[10], 1, 'subsequent pointermove uses continuous capsule segment (isTrail=1)');
+  assert.ok(Math.abs(r.dropStartData[8] - (50 - 200) / 400 - 0.5) < 1e-6);
+  assert.ok(Math.abs(r.dropData[8] - (120 - 200) / 400 - 0.5) < 1e-6);
+
   r.destroy();
 });

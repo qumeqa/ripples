@@ -90,7 +90,7 @@ export function RippleImage({ src, alt }: { src: string; alt: string }) {
 | dropRadius | `30` | `> 0` (typical `10`–`100`) | Drop radius in px for a 1200 px longest side (scales `0.5×`–`1.3×` with element size) |
 | damping | `0.975` | `0.8`–`0.999` | Wave damping |
 | speed | `1` | `>= 0.1` (typical `0.2`–`2.5`) | Simulation speed multiplier |
-| specular | `0.2` | `false`, `true`, or number (typical `0`–`2`) | Specular highlight: `false`/`0` disables, `true` (`1.0`), or intensity |
+| specular | `0.1` | `false`, `true`, or number (typical `0`–`2`) | Specular highlight: `false`/`0` disables, `true` (`1.0`), or intensity |
 | interactive | `true` | `true`, `false` | React to pointer and touch input |
 
 <details>
@@ -122,7 +122,7 @@ Presets configure `perturbance`, `dropRadius`, `damping`, `speed`, and `specular
 
 | Preset | perturbance | dropRadius | damping | speed | specular |
 |---|---|---|---|---|---|
-| default | `0.05` | `30` | `0.975` | `1` | `0.2` |
+| default | `0.05` | `30` | `0.975` | `1` | `0.1` |
 | subtle | `0.02` | `35` | `0.96` | `0.85` | `false` |
 | calm | `0.035` | `55` | `0.985` | `0.75` | `0.25` |
 | glossy | `0.05` | `35` | `0.98` | `1.15` | `0.75` |
