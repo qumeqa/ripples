@@ -91,7 +91,8 @@ export function RippleImage({ src, alt }: { src: string; alt: string }) {
 | damping | `0.975` | `0.8`–`0.999` | Wave damping |
 | speed | `1` | `>= 0.1` (typical `0.2`–`2.5`) | Simulation speed multiplier |
 | specular | `0.1` | `false`, `true`, or number (typical `0`–`2`) | Specular highlight: `false`/`0` disables, `true` (`1.0`), or intensity |
-| interactive | `true` | `true`, `false` | React to pointer and touch input |
+| interactive | `true` | `true`, `'click'`, `'hover'`, `false` (`'none'`) | Pointer and touch input mode: hover & click (`true`), click only (`'click'`), hover only (`'hover'`), or disabled (`false` / `'none'`) |
+| rain | `false` | `false`, `true`, or number (ms `>= 20`) | Automatic random raindrops (`true` uses a `400` ms interval) |
 
 <details>
 <summary>Advanced: performance, lifecycle, media &amp; callback options (15 more)</summary>
@@ -148,7 +149,7 @@ Ripples.PRESETS                   // built-in presets: default, subtle, calm, gl
 Ripples.VERSION
 
 r.drop(x, y, radius?, strength?)  // drop at element-relative CSS pixels
-r.set(name, value)                // dropRadius, perturbance, interactive, lockTouch, crossOrigin, specular, speed, damping, live, imageUrl, preset
+r.set(name, value)                // dropRadius, perturbance, interactive, rain, lockTouch, crossOrigin, specular, speed, damping, live, imageUrl, preset
 r.pause() / r.play()
 r.show() / r.hide()
 r.updateSize()

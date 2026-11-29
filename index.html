@@ -912,6 +912,14 @@
       cursor: pointer;
     }
 
+    .rain-interval-row {
+      margin: 4px 0 6px;
+    }
+
+    .rain-interval-row[hidden] {
+      display: none;
+    }
+
     .extra {
       display: flex;
       flex-wrap: wrap;
@@ -1374,22 +1382,23 @@
 
       <section class="section checks-section">
         <div class="check-row">
-          <label><input type="checkbox" id="interactive" checked> Interactive</label>
-          <button type="button" class="info-btn mono" interestfor="tip-interactive" popovertarget="tip-interactive" popovertargetaction="show" aria-label="About Interactive">i</button>
-          <div id="tip-interactive" class="tip" popover="hint">Enables pointer and touch interaction on the surface.</div>
+          <label><input type="checkbox" id="rain"> Rain</label>
+          <button type="button" class="info-btn mono" interestfor="tip-rain" popovertarget="tip-rain" popovertargetaction="show" aria-label="About Rain">i</button>
+          <div id="tip-rain" class="tip" popover="hint">Automatically drops random raindrops across the surface.</div>
+        </div>
+        <div class="row rain-interval-row" id="rain-interval-row" hidden>
+          <div class="row-head">
+            <span class="label-wrap">
+              <label for="rainInterval">Rain interval</label>
+              <button type="button" class="info-btn mono" interestfor="tip-rainInterval" popovertarget="tip-rainInterval" popovertargetaction="show" aria-label="About Rain interval">i</button>
+              <div id="tip-rainInterval" class="tip" popover="hint">Delay between automatic raindrops in milliseconds.</div>
+            </span>
+            <output class="mono" for="rainInterval" id="val-rainInterval">400 ms</output>
+          </div>
+          <input type="range" id="rainInterval" min="100" max="2000" step="50" value="400">
         </div>
         <div class="check-row">
-          <label><input type="checkbox" id="live" checked> Live</label>
-          <button type="button" class="info-btn mono" interestfor="tip-live" popovertarget="tip-live" popovertargetaction="show" aria-label="About Live">i</button>
-          <div id="tip-live" class="tip" popover="hint">Continuously updates texture frames for &lt;video&gt; and &lt;canvas&gt;.</div>
-        </div>
-        <div class="check-row">
-          <label><input type="checkbox" id="autoPause" checked> Auto pause</label>
-          <button type="button" class="info-btn mono" interestfor="tip-autoPause" popovertarget="tip-autoPause" popovertargetaction="show" aria-label="About Auto pause">i</button>
-          <div id="tip-autoPause" class="tip" popover="hint">Sleeps the render loop once ripples settle (5 s).</div>
-        </div>
-        <div class="check-row">
-          <label><input type="checkbox" id="lockTouch"> Lock touch</label>
+          <label><input type="checkbox" id="lockTouch" checked> Lock touch</label>
           <button type="button" class="info-btn mono" interestfor="tip-lockTouch" popovertarget="tip-lockTouch" popovertargetaction="show" aria-label="About Lock touch">i</button>
           <div id="tip-lockTouch" class="tip" popover="hint">Prevents page scrolling while dragging across the surface on touchscreens.</div>
         </div>
@@ -1836,6 +1845,12 @@ Ripples.init('#ripples');</code></span>
       let lastStageW = 0;
       let lastStageH = 0;
 
+      function getRainValue() {
+        return document.getElementById('rain').checked
+          ? +document.getElementById('rainInterval').value
+          : false;
+      }
+
       function getOpts() {
         return {
           lazy: false,
@@ -1844,10 +1859,8 @@ Ripples.init('#ripples');</code></span>
           damping: +document.getElementById('damping').value,
           speed: +document.getElementById('speed').value,
           specular: +document.getElementById('specular').value,
-          interactive: document.getElementById('interactive').checked,
+          rain: getRainValue(),
           lockTouch: document.getElementById('lockTouch').checked,
-          live: document.getElementById('live').checked ? 'auto' : false,
-          autoPause: document.getElementById('autoPause').checked,
           onError: (err) => {
             if (!demoPhotoBlocked && !fileUrl && !(mode === 'img' && svgMode) && mode !== 'video' && mode !== 'canvas') {
               demoPhotoBlocked = true;
@@ -1994,11 +2007,11 @@ Ripples.init('#ripples');</code></span>
       const presetSelect = document.getElementById('preset');
       const paramProps = ['perturbance', 'dropRadius', 'damping', 'speed', 'specular'];
 
-      function syncSlider(input, out) {
+      function syncSlider(input, out, suffix = '') {
         input.style.setProperty('--attr-min', input.min || 0);
         input.style.setProperty('--attr-max', input.max || 100);
         input.style.setProperty('--control-value', input.value);
-        out.textContent = input.value;
+        out.textContent = input.value + suffix;
       }
 
       function syncPresetSelect() {
@@ -2034,16 +2047,23 @@ Ripples.init('#ripples');</code></span>
         if (instance) instance.set('preset', presetSelect.value);
       });
 
-      document.getElementById('interactive').addEventListener('change', (e) => {
-        if (instance) instance.set('interactive', e.target.checked);
+      const rainCheck = document.getElementById('rain');
+      const rainIntervalRow = document.getElementById('rain-interval-row');
+      const rainIntervalInput = document.getElementById('rainInterval');
+      const rainIntervalOut = document.getElementById('val-rainInterval');
+      syncSlider(rainIntervalInput, rainIntervalOut, ' ms');
+
+      rainCheck.addEventListener('change', () => {
+        rainIntervalRow.hidden = !rainCheck.checked;
+        if (instance) instance.set('rain', getRainValue());
+      });
+      rainIntervalInput.addEventListener('input', () => {
+        syncSlider(rainIntervalInput, rainIntervalOut, ' ms');
+        if (instance && rainCheck.checked) instance.set('rain', getRainValue());
       });
       document.getElementById('lockTouch').addEventListener('change', (e) => {
         if (instance) instance.set('lockTouch', e.target.checked);
       });
-      document.getElementById('live').addEventListener('change', (e) => {
-        if (instance) instance.set('live', e.target.checked ? 'auto' : false);
-      });
-      document.getElementById('autoPause').addEventListener('change', mount);
 
       const modeSelect = document.getElementById('mode');
       modeSelect.addEventListener('change', () => {
@@ -2076,10 +2096,11 @@ Ripples.init('#ripples');</code></span>
           syncSlider(input, document.getElementById('val-' + k));
         }
         syncPresetSelect();
-        document.getElementById('interactive').checked = true;
-        document.getElementById('lockTouch').checked = false;
-        document.getElementById('live').checked = true;
-        document.getElementById('autoPause').checked = true;
+        rainCheck.checked = false;
+        rainIntervalRow.hidden = true;
+        rainIntervalInput.value = '400';
+        syncSlider(rainIntervalInput, rainIntervalOut, ' ms');
+        document.getElementById('lockTouch').checked = true;
         mount();
       });
 
@@ -2095,10 +2116,11 @@ Ripples.init('#ripples');</code></span>
             if (val !== def[prop]) lines.push(`  ${prop}: ${val},`);
           }
         }
-        if (!document.getElementById('interactive').checked) lines.push('  interactive: false,');
+        const rain = getRainValue();
+        if (rain) {
+          lines.push(`  rain: ${rain === 400 ? true : rain},`);
+        }
         if (document.getElementById('lockTouch').checked) lines.push('  lockTouch: true,');
-        if (!document.getElementById('live').checked) lines.push('  live: false,');
-        if (!document.getElementById('autoPause').checked) lines.push('  autoPause: false,');
 
         if (lines.length === 0) {
           return "import Ripples from 'ripples-js';\n\nRipples.init('#hero');";

@@ -11,8 +11,10 @@ interface RipplesOptions {
   dropRadius?: number;
   /** Refraction strength. 0 disables refraction. Default 0.05. */
   perturbance?: number;
-  /** React to pointer movement / clicks. Default true. */
-  interactive?: boolean;
+  /** React to pointer input: true (hover & click), 'click', 'hover', or false / 'none'. Default true. */
+  interactive?: boolean | 'click' | 'hover' | 'none';
+  /** Automatic random raindrops: false (off), true (400 ms), or interval in ms. Default false. */
+  rain?: boolean | number;
   /** Prevent page scrolling while dragging on touchscreens (sets touch-action: none). Default false. */
   lockTouch?: boolean;
   /** crossOrigin attribute for remote media, or null to disable. Default 'anonymous'. */
@@ -49,7 +51,7 @@ interface RipplesOptions {
 
 /** Properties that can be changed at runtime with set(). */
 type RipplesSettable =
-  | 'dropRadius' | 'perturbance' | 'interactive' | 'lockTouch' | 'crossOrigin'
+  | 'dropRadius' | 'perturbance' | 'interactive' | 'rain' | 'lockTouch' | 'crossOrigin'
   | 'specular' | 'speed' | 'damping' | 'live' | 'imageUrl' | 'preset';
 
 interface RipplesEventDetail {

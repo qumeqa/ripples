@@ -16,6 +16,8 @@ const SETTLE_FADE = 0.12;           // autoPause: peak per-step height relaxatio
 const MAX_DROPS_PER_PASS = 32;      // must match MAX_DROPS in DROP_FS
 const MAX_QUEUED_DROPS = 512;
 const MIN_SEG_LEN_PX = 2;           // collapse ultra-dense coalesced micro-samples below 2 px
+const DEFAULT_RAIN_INTERVAL = 400;
+const MIN_RAIN_INTERVAL = 20;
 
 function parseDataOptions(element) {
   const options = {};
@@ -62,6 +64,17 @@ const parseDamping = (v) => Math.min(Math.max(toNumber(v, 0.975), 0.8), 0.999);
 const parseSpeed = (v) => Math.max(toNumber(v, 1), 0.1);
 const parseSpecular = (v) => (v === true ? 1.0 : toNumber(v, 0.0));
 const parseLive = (v) => (v === true || v === false ? v : 'auto');
+const parseInteractive = (v) => {
+  if (v === 'click' || v === 'hover') return v;
+  if (v === 'none' || v === 'false') return false;
+  return Boolean(v);
+};
+const parseRain = (v) => {
+  if (v === true || v === '') return DEFAULT_RAIN_INTERVAL;
+  if (v === false || v === null || v === undefined) return false;
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? Math.max(n, MIN_RAIN_INTERVAL) : false;
+};
 
 const MARGIN_SIDES = ['marginTop', 'marginRight', 'marginBottom', 'marginLeft'];
 
@@ -500,7 +513,7 @@ fragColor = vec4(col, bg.a);
 }`;
 
 class Ripples {
-  static VERSION = '1.2.2';
+  static VERSION = '1.3.0';
 
   // Soft cap on simultaneously live WebGL contexts (browsers allow ~16 and silently kill the oldest).
   // When exceeded, the least recently used instance that is not animating gives its context back.
@@ -523,6 +536,7 @@ class Ripples {
     dropRadius: 30,
     perturbance: 0.05,
     interactive: true,
+    rain: false,
     lockTouch: false,
     crossOrigin: 'anonymous',
     specular: 0.1,
@@ -603,7 +617,8 @@ class Ripples {
       this._rect = null;
     };
 
-    this.interactive = Boolean(this.options.interactive);
+    this.interactive = parseInteractive(this.options.interactive);
+    this.rain = parseRain(this.options.rain);
     this.lockTouch = Boolean(this.options.lockTouch);
     this.resolution = parseInt(this.options.resolution, 10) || 256;
     this.dropRadius = toPositive(this.options.dropRadius, 30);
@@ -637,6 +652,7 @@ class Ripples {
     this._rectRaf = null;
     this._resizeRaf = null;
     this._idleTimer = null;
+    this._rainTimer = null;
     this._lastUsed = 0;
     this._prewarmHandle = null;
     this._prewarmIsIdle = false;
@@ -766,6 +782,7 @@ class Ripples {
     if (this.options.lazy === false) {
       this.activate();
     }
+    this._syncRain();
   }
 
   _createCanvas() {
@@ -833,6 +850,7 @@ class Ripples {
       }
       this.loadImage();
       this.renderSingleFrame();
+      this._syncRain();
     };
     this.canvas.addEventListener('webglcontextlost', this.handleContextLost, false);
     this.canvas.addEventListener('webglcontextrestored', this.handleContextRestored, false);
@@ -1627,16 +1645,28 @@ class Ripples {
       : (this.originalTouchAction || '');
   }
 
+  _allowsHover() {
+    return this.interactive === true || this.interactive === 'hover';
+  }
+
+  _allowsClick() {
+    return this.interactive === true || this.interactive === 'click';
+  }
+
   setupPointerEvents() {
     let lastX = null;
     let lastY = null;
 
     const onPointerEnter = () => {
-      if (this.visible && this.running && this.interactive) this.activate();
+      if (this.visible && this.running && this._allowsHover()) this.activate();
     };
 
     const onPointerMove = (e) => {
-      if (!this.visible || !this.running || !this.interactive) return;
+      if (!this.visible || !this.running || !this._allowsHover()) {
+        lastX = null;
+        lastY = null;
+        return;
+      }
 
       const isTouch = e.pointerType === 'touch';
       const hasLast = lastX !== null;
@@ -1673,10 +1703,12 @@ class Ripples {
     };
 
     const onPointerDown = (e) => {
-      if (!this.visible || !this.running || !this.interactive) return;
+      if (!this.visible || !this.running || !this._allowsClick()) return;
       if (!this.gl && !this.activate()) return;
-      lastX = e.clientX;
-      lastY = e.clientY;
+      if (this._allowsHover()) {
+        lastX = e.clientX;
+        lastY = e.clientY;
+      }
 
       const rect = this.getRect();
       const isTouch = e.pointerType === 'touch';
@@ -1696,6 +1728,8 @@ class Ripples {
       lastX = null;
       lastY = null;
     };
+
+    this._resetPointer = onPointerLeave;
 
     this._pointerEnterHandler = onPointerEnter;
     this._pointerMoveHandler = onPointerMove;
@@ -1772,6 +1806,7 @@ class Ripples {
               }
             }
           }
+          this._syncRain();
         }
       }, { threshold: 0.01 });
       this.intersectionObserver.observe(this.element);
@@ -1815,6 +1850,7 @@ class Ripples {
         this.boundariesDirty = true;
         this._syncFrame();
       }
+      this._syncRain();
     };
     document.addEventListener('visibilitychange', this.handleVisibility);
 
@@ -2186,6 +2222,7 @@ class Ripples {
 
     this.running = false;
     this.hasActiveRipples = false;
+    this._stopRain();
     ++this._loadToken;
     this._loadingSource = null;
 
@@ -2273,6 +2310,49 @@ class Ripples {
     }
   }
 
+  _stopRain() {
+    if (this._rainTimer) {
+      clearTimeout(this._rainTimer);
+      this._rainTimer = null;
+    }
+  }
+
+  _canRain() {
+    return !this.destroyed && this.rain > 0 && this.running && this.visible &&
+      this.inViewport && (typeof document === 'undefined' || !document.hidden);
+  }
+
+  _syncRain() {
+    this._stopRain();
+    if (!this._canRain()) return;
+    const schedule = () => {
+      if (!this._canRain()) {
+        this._rainTimer = null;
+        return;
+      }
+      this._rainTimer = setTimeout(() => {
+        this._rainTimer = null;
+        if (!this._canRain()) return;
+        this._spawnRainDrop();
+        schedule();
+      }, this.rain);
+    };
+    schedule();
+  }
+
+  _spawnRainDrop() {
+    if (this.contextLost) return;
+    const rect = this.getRect();
+    const w = rect.width || this.element.clientWidth || 0;
+    const h = rect.height || this.element.clientHeight || 0;
+    if (w <= 0 || h <= 0) return;
+    const x = Math.random() * w;
+    const y = Math.random() * h;
+    const radius = this.getEffectiveRadius(undefined, Math.max(w, h)) * (0.75 + Math.random() * 0.35);
+    const strength = this.reducedMotion ? 0.03 : 0.04 + Math.random() * 0.04;
+    this.drop(x, y, radius, strength);
+  }
+
   show() {
     this.visible = true;
     this.canvas.style.display = '';
@@ -2280,16 +2360,19 @@ class Ripples {
       this._hideOriginalVisual();
     }
     this._syncFrame();
+    this._syncRain();
   }
 
   hide() {
     this.visible = false;
+    this._stopRain();
     this.canvas.style.display = 'none';
     this._restoreOriginalVisual(true);
   }
 
   pause() {
     this.running = false;
+    this._stopRain();
   }
 
   play() {
@@ -2299,6 +2382,7 @@ class Ripples {
     } else if (this._isLiveMedia()) {
       this._startLoop();
     }
+    this._syncRain();
   }
 
   set(property, value) {
@@ -2312,8 +2396,13 @@ class Ripples {
         this.renderSingleFrame();
         break;
       case 'interactive':
-        this.interactive = Boolean(value);
+        this.interactive = parseInteractive(value);
+        if (this._resetPointer) this._resetPointer();
         this._applyTouchAction();
+        break;
+      case 'rain':
+        this.rain = parseRain(value);
+        this._syncRain();
         break;
       case 'lockTouch':
         this.lockTouch = Boolean(value);

@@ -790,3 +790,135 @@ test('img with object-fit: cover preserves height: 100% and computes cover textu
   r.destroy();
   assert.equal(img.style.height, '100%');
 });
+
+test('interactive modes: click, hover, none/false, data attributes, set(), and lazy activation', () => {
+  const { w, doc, Ripples } = createEnv({
+    gl: fakeGL(),
+    html: '<body><div id="c" data-ripples data-ripples-interactive="click"></div><div id="h"></div><div id="n" data-ripples data-ripples-interactive="none"></div></body>',
+  });
+  const clickEl = doc.getElementById('c');
+  const hoverEl = doc.getElementById('h');
+  const noneEl = doc.getElementById('n');
+  for (const el of [clickEl, hoverEl, noneEl]) {
+    el.getBoundingClientRect = () => ({ width: 400, height: 400, left: 0, top: 0, right: 400, bottom: 400 });
+  }
+
+  const [rc, rn] = Ripples.autoInit();
+  const rh = new Ripples(hoverEl, { interactive: 'hover', lockTouch: true });
+
+  // click-only: hover does not activate or queue drops; pointerdown activates and drops
+  assert.equal(rc.interactive, 'click');
+  ptr(w, clickEl, 'pointerenter', 20, 20);
+  ptr(w, clickEl, 'pointermove', 40, 40);
+  assert.equal(rc.gl, null, 'pointerenter/pointermove do not activate in click mode');
+  ptr(w, clickEl, 'pointerdown', 100, 100);
+  assert.ok(rc.gl, 'pointerdown activates in click mode');
+  assert.equal(rc.dropCount, 1);
+  ptr(w, clickEl, 'pointermove', 160, 160);
+  assert.equal(rc.dropCount, 1, 'pointermove does not drop in click mode');
+
+  // hover-only: pointerdown does not activate or drop; hover activates and moves drop
+  assert.equal(rh.interactive, 'hover');
+  assert.equal(hoverEl.style.touchAction, 'none');
+  ptr(w, hoverEl, 'pointerdown', 50, 50);
+  assert.equal(rh.gl, null, 'pointerdown does not activate in hover mode');
+  ptr(w, hoverEl, 'pointerenter', 20, 20);
+  assert.ok(rh.gl, 'pointerenter activates in hover mode');
+  ptr(w, hoverEl, 'pointermove', 60, 60);
+  assert.equal(rh.dropCount, 1);
+  ptr(w, hoverEl, 'pointerdown', 80, 80);
+  assert.equal(rh.dropCount, 1, 'pointerdown does not drop in hover mode');
+
+  // none / false: neither pointerenter/move nor pointerdown activates or drops; programmatic drop still works
+  assert.equal(rn.interactive, false);
+  ptr(w, noneEl, 'pointerenter', 20, 20);
+  ptr(w, noneEl, 'pointermove', 40, 40);
+  ptr(w, noneEl, 'pointerdown', 60, 60);
+  assert.equal(rn.gl, null, 'pointer events do not activate in none mode');
+  rn.drop(100, 100);
+  assert.ok(rn.gl && rn.dropCount === 1, 'programmatic drop() works when interactive is false');
+
+  // runtime switching via set()
+  rh.set('interactive', 'none');
+  assert.equal(rh.interactive, false);
+  assert.equal(hoverEl.style.touchAction, '', 'interactive: none releases lockTouch');
+  ptr(w, hoverEl, 'pointermove', 120, 120);
+  ptr(w, hoverEl, 'pointerdown', 140, 140);
+  assert.equal(rh.dropCount, 1);
+
+  rh.set('interactive', 'click');
+  assert.equal(hoverEl.style.touchAction, 'none');
+  ptr(w, hoverEl, 'pointermove', 180, 180);
+  assert.equal(rh.dropCount, 1);
+  ptr(w, hoverEl, 'pointerdown', 200, 200);
+  assert.equal(rh.dropCount, 2);
+
+  rh.set('interactive', true);
+  ptr(w, hoverEl, 'pointermove', 240, 240);
+  assert.equal(rh.dropCount, 3);
+  assert.equal(rh.dropStartData[10], 0, 'stale trail point cleared while hover was disabled');
+
+  rc.destroy();
+  rh.destroy();
+  rn.destroy();
+});
+
+test('rain: spawns drops at interval, respects viewport/pause/hide, data attributes, and set()', async () => {
+  const gl = fakeGL();
+  const { w, doc, Ripples } = createEnv({
+    gl,
+    io: true,
+    html: '<body><div id="a" data-ripples data-ripples-rain></div><div id="b"></div></body>',
+  });
+  const a = doc.getElementById('a');
+  const b = doc.getElementById('b');
+  a.getBoundingClientRect = () => ({ width: 400, height: 300, left: 0, top: 0, right: 400, bottom: 300 });
+  b.getBoundingClientRect = () => ({ width: 400, height: 300, left: 0, top: 0, right: 400, bottom: 300 });
+
+  const [ra] = Ripples.autoInit();
+  assert.equal(ra.rain, 400, 'data-ripples-rain without value uses default 400 ms interval');
+  assert.equal(ra.gl, null, 'lazy instance stays inactive until first raindrop');
+  ra.destroy();
+
+  const rb = new Ripples(b, { rain: 25, interactive: false });
+  assert.equal(rb.rain, 25);
+  assert.equal(rb.gl, null);
+  await wait(45);
+  assert.ok(rb.gl, 'first raindrop activates lazy instance');
+  assert.ok(rb.hasActiveRipples);
+
+  // pause() stops rain timer and lets loop sleep; play() resumes
+  rb.pause();
+  assert.equal(rb._rainTimer, null);
+  await wait(40);
+  assert.equal(rb.isSleeping, true);
+  const drawsPaused = gl.__calls.draw;
+  await wait(60);
+  assert.equal(gl.__calls.draw, drawsPaused);
+
+  rb.play();
+  assert.ok(rb._rainTimer !== null);
+
+  // leaving viewport stops rain timer; re-entering resumes
+  w.__io([{ isIntersecting: false }]);
+  assert.equal(rb._rainTimer, null);
+  w.__io([{ isIntersecting: true }]);
+  assert.ok(rb._rainTimer !== null);
+
+  // hide() stops rain; show() resumes; set('rain', false) disables
+  rb.hide();
+  assert.equal(rb._rainTimer, null);
+  rb.show();
+  assert.ok(rb._rainTimer !== null);
+
+  rb.set('rain', 0);
+  assert.equal(rb.rain, false);
+  assert.equal(rb._rainTimer, null);
+
+  rb.set('rain', true);
+  assert.equal(rb.rain, 400);
+  assert.ok(rb._rainTimer !== null);
+
+  rb.destroy();
+  assert.equal(rb._rainTimer, null);
+});
