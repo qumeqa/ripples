@@ -19,7 +19,7 @@ if (!/^export default Ripples;$/m.test(src) || !/^export \{ Ripples \};$/m.test(
 
 const banner = `/*! Ripples.js v${pkg.version} | MIT License */\n`;
 
-const esm = banner + src;
+const esm = banner + '/* @ts-self-types="./ripples.d.mts" */\n' + src;
 
 const umdBody = src
   .replace(/^export \{ Ripples \};\n?/m, '')

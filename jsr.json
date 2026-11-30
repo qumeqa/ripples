@@ -1,0 +1,15 @@
+{
+  "name": "@qumeqa/ripples",
+  "version": "1.3.0",
+  "license": "MIT",
+  "exports": "./dist/ripples.mjs",
+  "publish": {
+    "include": [
+      "dist/ripples.mjs",
+      "dist/ripples.d.mts",
+      "README.md",
+      "LICENSE",
+      "jsr.json"
+    ]
+  }
+}
