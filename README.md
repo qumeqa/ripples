@@ -7,7 +7,7 @@
 
 Add an interactive WebGL 2 water ripple effect to images, videos, canvases, and CSS backgrounds. Zero dependencies, ~48 KB minified.
 
-**[Live Demo](https://qumeqa.github.io/ripples/)** · **Browser support:** Chrome 72+, Firefox 75+, Safari 15+
+**[Live Demo](https://ripples.js.org/)** · **Browser support:** Chrome 72+, Firefox 75+, Safari 15+
 
 <p>
   <a href="https://github.com/qumeqa/ripples">
