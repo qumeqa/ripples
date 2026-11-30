@@ -31,6 +31,18 @@ Built from scratch as a modern, vanilla JavaScript replacement for [`jquery.ripp
 npm i ripples-js
 ```
 
+```bash
+pnpm add ripples-js
+```
+
+```bash
+yarn add ripples-js
+```
+
+```bash
+npx jsr add @qumeqa/ripples
+```
+
 Or via CDN:
 
 ```html
