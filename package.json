@@ -60,7 +60,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test test/ripples.test.mjs",
-    "typecheck": "tsc --noEmit --strict types/ripples.d.ts test/types.check.ts",
+    "typecheck": "tsc --noEmit --strict src/ripples.d.ts test/types.check.ts",
     "prepublishOnly": "npm run build && npm test && npm run typecheck"
   },
   "devDependencies": {

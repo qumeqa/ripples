@@ -1,4 +1,4 @@
-import Ripples, { RipplesOptions, RipplesPreset } from '../types/ripples';
+import Ripples, { RipplesOptions, RipplesPreset } from '../src/ripples';
 
 const preset: RipplesPreset = 'calm';
 const opts: RipplesOptions = { perturbance: 0, lazy: false, live: 'auto', lockTouch: true, interactive: 'click', rain: true, preset, onError: (e, r) => { e.message; r.supported; } };

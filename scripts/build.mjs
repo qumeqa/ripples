@@ -54,7 +54,7 @@ const minifyGlsl = (code) =>
 const min = async (code, format) =>
   (await transform(minifyGlsl(code), { minify: true, target: 'es2022', ...(format ? { format } : {}), legalComments: 'none' })).code;
 
-const dts = readFileSync('types/ripples.d.ts', 'utf8').replace(/\r\n/g, '\n');
+const dts = readFileSync('src/ripples.d.ts', 'utf8').replace(/\r\n/g, '\n');
 const dmts = dts.replace(/^export as namespace Ripples;\n?/m, '');
 const jsrDmts = dmts.replace(/\n*declare global \{[\s\S]*?\n\}\s*$/m, '\n');
 const dcts = dts
