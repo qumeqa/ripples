@@ -1,9 +1,9 @@
 # Ripples.js
 
-[![npm version](https://img.shields.io/npm/v/ripples-js)](https://www.npmjs.com/package/ripples-js)
-[![bundle size](https://img.shields.io/bundlejs/size/ripples-js)](https://bundlejs.com/?q=ripples-js)
-[![npm downloads](https://img.shields.io/npm/dm/ripples-js)](https://www.npmjs.com/package/ripples-js)
-[![license](https://img.shields.io/npm/l/ripples-js)](https://github.com/qumeqa/ripples/blob/main/LICENSE)
+[![npm version](https://img.shields.io/npm/v/ripples-js?style=flat&logo=npm&logoColor=white&labelColor=27272a&color=0284c7)](https://www.npmjs.com/package/ripples-js)
+[![bundle size](https://img.shields.io/bundlejs/size/ripples-js?style=flat&labelColor=27272a&color=0284c7)](https://bundlejs.com/?q=ripples-js)
+[![npm downloads](https://img.shields.io/npm/dm/ripples-js?style=flat&labelColor=27272a&color=0284c7)](https://www.npmjs.com/package/ripples-js)
+[![license](https://img.shields.io/npm/l/ripples-js?style=flat&labelColor=27272a&color=0284c7)](https://github.com/qumeqa/ripples/blob/main/LICENSE)
 
 Add an interactive WebGL 2 water ripple effect to images, videos, canvases, and CSS backgrounds. Zero dependencies, ~48 KB minified.
 
@@ -31,6 +31,9 @@ Built from scratch as a modern, vanilla JavaScript replacement for [`jquery.ripp
 npm i ripples-js
 ```
 
+<details>
+<summary>Other package managers (pnpm, yarn, jsr)</summary>
+
 ```bash
 pnpm add ripples-js
 ```
@@ -43,11 +46,26 @@ yarn add ripples-js
 npx jsr add @qumeqa/ripples
 ```
 
+</details>
+
 Or via CDN:
 
 ```html
 <script src="https://unpkg.com/ripples-js/dist/ripples.umd.min.js" data-auto-init defer></script>
 ```
+
+<details>
+<summary>Other CDNs (jsDelivr, cdnjs)</summary>
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/ripples-js/dist/ripples.umd.min.js" data-auto-init defer></script>
+```
+
+```html
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ripples-js/1.3.1/ripples.umd.min.js" data-auto-init defer></script>
+```
+
+</details>
 
 ## Quick Start
 
