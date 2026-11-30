@@ -19,7 +19,8 @@ if (!/^export default Ripples;$/m.test(src) || !/^export \{ Ripples \};$/m.test(
 
 const banner = `/*! Ripples.js v${pkg.version} | MIT License */\n`;
 
-const esm = banner + '/* @ts-self-types="./ripples.d.mts" */\n' + src;
+const esm = banner + src;
+const jsrEsm = banner + '/* @ts-self-types="./ripples.jsr.d.mts" */\n' + src;
 
 const umdBody = src
   .replace(/^export \{ Ripples \};\n?/m, '')
@@ -55,6 +56,7 @@ const min = async (code, format) =>
 
 const dts = readFileSync('types/ripples.d.ts', 'utf8').replace(/\r\n/g, '\n');
 const dmts = dts.replace(/^export as namespace Ripples;\n?/m, '');
+const jsrDmts = dmts.replace(/\n*declare global \{[\s\S]*?\n\}\s*$/m, '\n');
 const dcts = dts
   .replace(/^export (interface|type) /gm, '$1 ')
   .replace(
@@ -64,10 +66,12 @@ const dcts = dts
 
 mkdirSync('dist', { recursive: true });
 writeFileSync('dist/ripples.mjs', esm);
+writeFileSync('dist/ripples.jsr.mjs', jsrEsm);
 writeFileSync('dist/ripples.umd.js', umd);
 writeFileSync('dist/ripples.min.mjs', banner + await min(esm, 'esm'));
 writeFileSync('dist/ripples.umd.min.js', banner + await min(umd));
 writeFileSync('dist/ripples.d.ts', dts);
 writeFileSync('dist/ripples.d.mts', dmts);
+writeFileSync('dist/ripples.jsr.d.mts', jsrDmts);
 writeFileSync('dist/ripples.d.cts', dcts);
 console.log(`built Ripples.js v${pkg.version}`);

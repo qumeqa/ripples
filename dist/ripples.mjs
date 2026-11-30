@@ -1,5 +1,4 @@
 /*! Ripples.js v1.3.0 | MIT License */
-/* @ts-self-types="./ripples.d.mts" */
 /**
  * Ripples.js — WebGL 2 water ripple effect for <img>, <picture>, <video>, <canvas>, and CSS backgrounds.
  * Zero dependencies. MIT License.

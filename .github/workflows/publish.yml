@@ -25,4 +25,4 @@ jobs:
 
       - run: npm ci
       - run: npm publish --access public
-      - run: npx jsr publish --allow-slow-types
+      - run: npx jsr publish

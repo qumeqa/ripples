@@ -2,11 +2,11 @@
   "name": "@qumeqa/ripples",
   "version": "1.3.0",
   "license": "MIT",
-  "exports": "./dist/ripples.mjs",
+  "exports": "./dist/ripples.jsr.mjs",
   "publish": {
     "include": [
-      "dist/ripples.mjs",
-      "dist/ripples.d.mts",
+      "dist/ripples.jsr.mjs",
+      "dist/ripples.jsr.d.mts",
       "README.md",
       "LICENSE",
       "jsr.json"
