@@ -1,4 +1,4 @@
-/*! Ripples.js v1.3.0 | MIT License */
+/*! Ripples.js v1.3.1 | MIT License */
 /* @ts-self-types="./ripples.jsr.d.mts" */
 /**
  * Ripples.js — WebGL 2 water ripple effect for <img>, <picture>, <video>, <canvas>, and CSS backgrounds.
@@ -296,10 +296,14 @@ for (int i = 0; i < dropCount; i++) {
     float dist = len2 > 0.0
       ? length((coord - s.xy) - ba * clamp(dot(coord - s.xy, ba) / len2, 0.0, 1.0))
       : length(d.xy - coord);
+    float startDist = length(s.xy - coord);
+    if (dist >= d.z && startDist >= d.z) continue;
     // Exact telescoping capsule difference: behind s.xy dist == length(s.xy - coord), so k == 0
-    k = -(dropEnv(dist, d.z) - dropEnv(length(s.xy - coord), d.z));
+    k = -(dropEnv(dist, d.z) - dropEnv(startDist, d.z));
   } else {
-    k = dropProfile(length(d.xy - coord), d.z);
+    float dist = length(d.xy - coord);
+    if (dist >= d.z) continue;
+    k = dropProfile(dist, d.z);
   }
   added += k * d.w;
 }
@@ -515,7 +519,7 @@ fragColor = vec4(col, bg.a);
 }`;
 
 class Ripples {
-  static VERSION = '1.3.0';
+  static VERSION = '1.3.1';
 
   // Soft cap on simultaneously live WebGL contexts (browsers allow ~16 and silently kill the oldest).
   // When exceeded, the least recently used instance that is not animating gives its context back.
@@ -828,6 +832,8 @@ class Ripples {
     this.handleContextRestored = () => {
       this.contextLost = false;
       try {
+        // Extensions must be re-enabled after a context restore
+        enableFloatExtensions(this.gl);
         this.initGL();
       } catch (err) {
         this.fail(err);
@@ -867,7 +873,7 @@ class Ripples {
     Ripples._active.add(this);
     this._touch();
 
-    this.updateSize(false);
+    this.updateSize(false, false);
     this.loadImage();
     return true;
   }
@@ -1148,8 +1154,6 @@ class Ripples {
     const gl = this.gl;
     const config = this.glConfig;
 
-    // Extensions must be (re-)enabled after a context restore
-    enableFloatExtensions(gl);
     this._maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
 
     this.vao = gl.createVertexArray();
@@ -1400,8 +1404,6 @@ class Ripples {
         gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, sourceToUpload);
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, 0);
       } else {
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sourceToUpload);
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, 0);
         if (live) {
@@ -1410,7 +1412,6 @@ class Ripples {
           gl.generateMipmap(gl.TEXTURE_2D);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
         }
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
         this._texInitialized = true;
       }
     } catch (err) {
@@ -1436,7 +1437,7 @@ class Ripples {
       if (this.visible) this._hideOriginalVisual();
 
       this.boundariesDirty = true;
-      this.updateSize();
+      this.updateSize(true, false);
       this.renderSingleFrame();
       this._emit('ready');
       if (this._isLiveMedia() && this.running) {
@@ -1686,12 +1687,17 @@ class Ripples {
       path.length = 0;
       if (hasLast) path.push(lastX, lastY);
       const coalesced = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : null;
-      if (coalesced && coalesced.length > 1) {
+      if (coalesced && coalesced.length > 0) {
         for (let i = 0; i < coalesced.length; i++) {
           path.push(coalesced[i].clientX, coalesced[i].clientY);
         }
+        const tail = coalesced[coalesced.length - 1];
+        if (tail.clientX !== e.clientX || tail.clientY !== e.clientY) {
+          path.push(e.clientX, e.clientY);
+        }
+      } else {
+        path.push(e.clientX, e.clientY);
       }
-      path.push(e.clientX, e.clientY);
 
       lastX = e.clientX;
       lastY = e.clientY;
@@ -2184,7 +2190,7 @@ class Ripples {
     this.needsRender = true;
   }
 
-  updateSize(syncMedia = true) {
+  updateSize(syncMedia = true, syncFrame = true) {
     if (this.destroyed || !this.canvas) return;
     this._rect = null;
     if (!this.gl) return;
@@ -2214,7 +2220,7 @@ class Ripples {
       this.boundariesDirty = true;
       this.rerasterIfNeeded();
 
-      this._syncFrame();
+      if (syncFrame) this._syncFrame();
     }
   }
 
