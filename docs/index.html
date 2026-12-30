@@ -8,42 +8,144 @@
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
   <meta name="google-site-verification" content="0lA58kls2V5eOyBTV2LO4hgPEeLBWetkyItfPAWXm7g">
   <meta name="yandex-verification" content="72ae6163ebfdf05e">
-  <title>Ripples.js / JavaScript Water Ripple Effect</title>
-  <meta name="description" content="Zero-dependency WebGL 2 water ripple effect for images, picture, video, canvas, and CSS backgrounds. Lazy context creation, auto-pause, and strict CSP support.">
+  <title>Ripples.js · WebGL 2 Water Ripple Effect for JavaScript</title>
+  <meta name="description" content="Zero-dependency WebGL 2 water ripple effect for images, picture, video, canvas, and CSS backgrounds. Modern vanilla JS &amp; TypeScript alternative to jquery.ripples.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Andrei Prokin">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Ripples.js">
-  <meta property="og:title" content="WebGL 2 Water Ripple Effect">
-  <meta property="og:description" content="Zero dependencies. Any HTML media.">
+  <meta property="og:title" content="Ripples.js — WebGL 2 Water Ripple Effect">
+  <meta property="og:description" content="Zero-dependency JavaScript water ripple effect for images, video, canvas, and CSS backgrounds. Modern alternative to jquery.ripples.">
   <meta property="og:url" content="https://ripples.js.org/">
   <meta property="og:image" content="https://ripples.js.org/assets/og-poster.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ripples.js interactive WebGL 2 water ripple effect preview">
   <meta property="og:video" content="https://ripples.js.org/assets/og-video.mp4">
   <meta property="og:video:secure_url" content="https://ripples.js.org/assets/og-video.mp4">
   <meta property="og:video:type" content="video/mp4">
   <meta property="og:video:width" content="1200">
   <meta property="og:video:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Ripples.js — WebGL 2 Water Ripple Effect">
+  <meta name="twitter:description" content="Zero-dependency JavaScript water ripple effect for images, video, canvas, and CSS backgrounds. Modern alternative to jquery.ripples.">
   <meta name="twitter:image" content="https://ripples.js.org/assets/og-poster.jpg">
+  <meta name="twitter:image:alt" content="Ripples.js interactive WebGL 2 water ripple effect preview">
   <link rel="canonical" href="https://ripples.js.org/">
   <link rel="icon" type="image/png" href="./assets/logo.png">
+  <link rel="apple-touch-icon" href="./assets/logo.png">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareSourceCode",
-    "name": "Ripples.js",
-    "alternateName": "ripples-js",
-    "description": "Zero-dependency WebGL 2 water ripple effect for images, video, canvas, and CSS backgrounds. Modern vanilla JavaScript alternative to jquery.ripples.",
-    "url": "https://ripples.js.org/",
-    "codeRepository": "https://github.com/qumeqa/ripples",
-    "license": "https://opensource.org/licenses/MIT",
-    "programmingLanguage": ["JavaScript", "TypeScript", "GLSL"],
-    "runtimePlatform": "Web Browser (WebGL 2)",
-    "author": {
-      "@type": "Person",
-      "name": "Andrei Prokin"
-    }
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://ripples.js.org/#website",
+        "name": "Ripples.js",
+        "url": "https://ripples.js.org/",
+        "description": "Interactive demo and documentation for Ripples.js, a zero-dependency WebGL 2 water ripple effect library for JavaScript and TypeScript."
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "https://ripples.js.org/#software",
+        "name": "Ripples.js",
+        "alternateName": ["ripples-js", "ripple.js"],
+        "version": "1.3.1",
+        "description": "Zero-dependency WebGL 2 water ripple effect for images, picture, video, canvas, SVG, and CSS backgrounds. Modern vanilla JavaScript and TypeScript alternative to jquery.ripples.",
+        "url": "https://ripples.js.org/",
+        "codeRepository": "https://github.com/qumeqa/ripples",
+        "downloadUrl": "https://www.npmjs.com/package/ripples-js",
+        "license": "https://opensource.org/licenses/MIT",
+        "isAccessibleForFree": true,
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Cross-platform",
+        "programmingLanguage": ["JavaScript", "TypeScript", "GLSL"],
+        "runtimePlatform": "Web Browser (WebGL 2)",
+        "keywords": "webgl, webgl2, water ripple effect, javascript ripple effect, jquery ripples alternative, vanilla js, typescript, interactive background, canvas, video",
+        "screenshot": "https://ripples.js.org/assets/og-poster.jpg",
+        "featureList": [
+          "Zero dependencies (vanilla ES module and UMD bundle with TypeScript types)",
+          "Works with img, picture, video, canvas, SVG, and CSS background-image",
+          "Lazy WebGL 2 context creation, auto-pause when settled, and idle context release",
+          "Respects prefers-reduced-motion and injects no style tags for strict CSP compatibility",
+          "Declarative data-ripples HTML attributes, JavaScript API, and five built-in presets"
+        ],
+        "sameAs": [
+          "https://github.com/qumeqa/ripples",
+          "https://www.npmjs.com/package/ripples-js",
+          "https://jsr.io/@qumeqa/ripples",
+          "https://cdnjs.com/libraries/ripples-js"
+        ],
+        "author": {
+          "@type": "Person",
+          "name": "Andrei Prokin",
+          "url": "https://github.com/qumeqa"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://ripples.js.org/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is Ripples.js a drop-in replacement for jquery.ripples without jQuery?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Ripples.js is a modern, zero-dependency vanilla JavaScript alternative built from scratch on WebGL 2. It keeps familiar options like perturbance, dropRadius, resolution, and interactive, while dropping the jQuery requirement and adding TypeScript types, presets, rain mode, and support for img, picture, video, canvas, and SVG elements."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which browsers are supported?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Ripples.js supports Chrome 72+, Firefox 75+, and Safari 15+ (any browser with WebGL 2 and half-float render target support). You can check availability at runtime with Ripples.isSupported(). If WebGL 2 is unavailable, the original DOM stays untouched."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How large is Ripples.js?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The minified bundle is ~56 KB (~15.7 KB gzipped) with zero external dependencies, available as both an ES module (dist/ripples.min.mjs) and a UMD script (dist/ripples.umd.min.js) on npm, JSR, unpkg, jsDelivr, and cdnjs."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use Ripples.js with React or Next.js?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Attach a ref to an img, video, canvas, or container div, call Ripples.init(ref.current, options) inside useEffect, and return () => instance?.destroy() in the cleanup function."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it support video, animated canvas, and responsive picture elements?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Ripples.js wraps img, picture, video, and canvas elements automatically. For video and canvas, live defaults to auto so frames update while playing; for a static canvas, pass live: false and call refresh() after redrawing. For picture, source selection continues to work as expected."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will multiple water ripple effects slow down the page or exhaust WebGL contexts?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. By default, lazy is true (contexts are created on first interaction), autoPause stops the animation loop when ripples settle (0% CPU/GPU), releaseOnIdle frees idle contexts after 4 seconds, and Ripples.maxContexts (default 8) caps active contexts by evicting the least recently used idle instance."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why do cross-origin images fail to show ripples?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "WebGL requires CORS headers (Access-Control-Allow-Origin) to read textures from another origin. If the remote server omits them, WebGL rejects the upload, onError fires, and the original media remains visible. You can configure CORS behavior with the crossOrigin option (anonymous, use-credentials, or null)."
+            }
+          }
+        ]
+      }
+    ]
   }
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -141,6 +243,12 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      html {
+        scroll-behavior: smooth;
+      }
+    }
 
     body {
       margin: 0;
@@ -985,6 +1093,13 @@
       corner-shape: round;
     }
 
+    @media (pointer: coarse) {
+      .info-btn {
+        min-width: 24px;
+        min-height: 24px;
+      }
+    }
+
     .info-btn:is(:hover, :focus-visible, :interest-source, .interest-source) {
       color: var(--ink);
       background: var(--surface-hover);
@@ -1135,7 +1250,7 @@
       background: var(--surface);
     }
 
-    .docs-head h1 {
+    .docs-head h2 {
       margin: 0;
       font-size: 18px;
       font-weight: 600;
@@ -1272,6 +1387,280 @@
       padding: 20px;
       background: var(--surface);
     }
+
+    /* Below-the-fold documentation & SEO sections */
+    .docs-page {
+      width: 100%;
+      padding: 0 10px 10px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .bento-row {
+      background: var(--surface);
+      border-radius: var(--radius-panel);
+      corner-shape: var(--super);
+      padding: clamp(20px, 2.6vw, 32px);
+      display: grid;
+      grid-template-columns: minmax(200px, 320px) minmax(0, 1fr);
+      gap: 14px 32px;
+      align-items: start;
+      min-width: 0;
+    }
+
+    .bento-row > h2 {
+      margin: 0;
+      font-size: clamp(18px, 1.8vw, 22px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .row-body {
+      display: grid;
+      gap: 14px;
+      align-content: start;
+      min-width: 0;
+    }
+
+    .row-body p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 72ch;
+    }
+
+    .row-body p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .row-body a:not(.gh-btn) {
+      color: var(--ink);
+      text-decoration: underline;
+      text-decoration-color: var(--muted);
+      text-underline-offset: 2px;
+    }
+
+    .row-body a:not(.gh-btn):hover {
+      text-decoration-color: var(--ink);
+    }
+
+    .row-body code {
+      font-family: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      color: var(--ink);
+    }
+
+    .copy-block code {
+      font-size: inherit;
+    }
+
+    .intro-specs {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .code-label {
+      font-family: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .code-group {
+      display: grid;
+      gap: 6px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      min-width: 0;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+      min-width: 440px;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 12px 14px 12px 0;
+      border-bottom: 1px solid var(--surface-alt);
+      border-bottom-color: color-mix(in srgb, var(--ink) 8%, transparent);
+      vertical-align: top;
+      line-height: 1.45;
+    }
+
+    .data-table th:last-child,
+    .data-table td:last-child {
+      padding-right: 0;
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: 0;
+      padding-bottom: 2px;
+    }
+
+    .data-table th {
+      font-family: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+      padding-top: 0;
+    }
+
+    .data-table td {
+      color: var(--muted);
+    }
+
+    .data-table td:first-child,
+    .data-table td strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .faq-list {
+      display: grid;
+    }
+
+    .faq-item {
+      border-bottom: 1px solid var(--surface-alt);
+      border-bottom-color: color-mix(in srgb, var(--ink) 8%, transparent);
+    }
+
+    .faq-item:last-child {
+      border-bottom: 0;
+    }
+
+    .faq-item summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 0;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .faq-item:first-child summary {
+      padding-top: 2px;
+    }
+
+    .faq-item:last-child:not([open]) summary {
+      padding-bottom: 2px;
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-item summary::after {
+      content: "";
+      inline-size: 14px;
+      block-size: 14px;
+      flex: 0 0 auto;
+      background-color: var(--muted);
+      mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><polyline points='4 6 8 10 12 6'/></svg>") no-repeat center / contain;
+      rotate: 0deg;
+    }
+
+    .faq-item[open] > summary::after {
+      rotate: 180deg;
+      background-color: var(--ink);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .faq-item summary::after {
+        transition: rotate 0.2s ease, background-color 0.14s ease;
+      }
+    }
+
+    .faq-item summary:hover {
+      color: var(--ink-hover);
+    }
+
+    .faq-item summary:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 4px;
+      border-radius: 6px;
+    }
+
+    .faq-item::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+
+    .faq-item:not([open])::details-content {
+      block-size: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .faq-item::details-content {
+        transition: block-size, content-visibility, display;
+        transition-duration: 0.24s;
+        transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        transition-behavior: allow-discrete;
+      }
+    }
+
+    .faq-answer {
+      padding: 0 28px 18px 0;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--muted);
+      max-width: 72ch;
+    }
+
+    .faq-item:last-child .faq-answer {
+      padding-bottom: 4px;
+    }
+
+    .site-footer {
+      background: var(--surface);
+      border-radius: var(--radius-panel);
+      corner-shape: var(--super);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    @media (max-width: 919px) {
+      .bento-row {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1300,6 +1689,7 @@
 
       <div class="top-right">
         <span class="muted" id="note" aria-live="polite"></span>
+        <a class="gh-btn" href="#docs">Docs</a>
         <a class="gh-btn" href="https://github.com/qumeqa/ripples" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
@@ -1309,7 +1699,10 @@
       </div>
     </header>
 
-    <main class="stage" id="stage" aria-label="Interactive ripple preview"></main>
+    <main class="stage" id="stage" aria-label="Interactive ripple preview">
+      <img src="./assets/demo.jpg" alt="Interactive WebGL 2 water ripple effect demo on a photograph" width="1200" height="800" fetchpriority="high" decoding="async">
+      <span class="stage-caption">Photo</span>
+    </main>
 
     <aside class="controls" aria-label="Controls">
       <section class="section">
@@ -1466,9 +1859,223 @@
     </aside>
   </div>
 
+  <div class="docs-page" id="docs">
+    <section class="bento-row" id="overview" aria-labelledby="overview-heading">
+      <h2 id="overview-heading">WebGL 2 Water Ripple Effect</h2>
+      <div class="row-body">
+        <p>
+          <strong>Ripples.js</strong> (<code>ripples-js</code>) is a zero-dependency JavaScript and TypeScript library that adds interactive water refraction to <code>&lt;img&gt;</code>, <code>&lt;picture&gt;</code>, <code>&lt;video&gt;</code>, <code>&lt;canvas&gt;</code>, SVG, and CSS <code>background-image</code> elements. Built from scratch on WebGL 2 as a modern vanilla JS alternative to <code>jquery.ripples</code>, with lazy context creation, <code>autoPause</code> (0% CPU/GPU when settled), <code>prefers-reduced-motion</code> support, and no injected <code>&lt;style&gt;</code> tags.
+        </p>
+        <p class="intro-specs mono">~56 KB min · ~15.7 KB gzip · Chrome 72+, Firefox 75+, Safari 15+ · MIT</p>
+      </div>
+    </section>
+
+    <section class="bento-row" id="quick-start" aria-labelledby="quickstart-heading">
+      <h2 id="quickstart-heading">Install</h2>
+      <div class="row-body">
+        <div class="cmd-list">
+          <button type="button" class="copy-row mono" command="--copy" commandfor="docs-cmd-npm">
+            <span id="docs-cmd-npm">npm i ripples-js</span>
+            <span class="copy-icons" aria-hidden="true">
+              <svg class="copy-icon copy-icon--copy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2"/></svg>
+              <svg class="copy-icon copy-icon--check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+            </span>
+          </button>
+          <button type="button" class="copy-row mono" command="--copy" commandfor="docs-cmd-pnpm">
+            <span id="docs-cmd-pnpm">pnpm add ripples-js</span>
+            <span class="copy-icons" aria-hidden="true">
+              <svg class="copy-icon copy-icon--copy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2"/></svg>
+              <svg class="copy-icon copy-icon--check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+            </span>
+          </button>
+          <button type="button" class="copy-row mono" command="--copy" commandfor="docs-cmd-yarn">
+            <span id="docs-cmd-yarn">yarn add ripples-js</span>
+            <span class="copy-icons" aria-hidden="true">
+              <svg class="copy-icon copy-icon--copy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2"/></svg>
+              <svg class="copy-icon copy-icon--check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+            </span>
+          </button>
+          <button type="button" class="copy-row mono" command="--copy" commandfor="docs-cmd-jsr">
+            <span id="docs-cmd-jsr">npx jsr add @qumeqa/ripples</span>
+            <span class="copy-icons" aria-hidden="true">
+              <svg class="copy-icon copy-icon--copy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2"/></svg>
+              <svg class="copy-icon copy-icon--check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+            </span>
+          </button>
+        </div>
+        <button type="button" class="copy-block" command="--copy" commandfor="docs-cmd-cdn">
+          <span class="docs-code mono"><code id="docs-cmd-cdn">&lt;script src="https://unpkg.com/ripples-js/dist/ripples.umd.min.js" data-auto-init defer&gt;&lt;/script&gt;</code></span>
+          <span class="copy-icons" aria-hidden="true">
+            <svg class="copy-icon copy-icon--copy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2"/></svg>
+            <svg class="copy-icon copy-icon--check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+          </span>
+        </button>
+        <p class="docs-note">Also on <a href="https://www.jsdelivr.com/package/npm/ripples-js" target="_blank" rel="noopener noreferrer">jsDelivr</a> and <a href="https://cdnjs.com/libraries/ripples-js" target="_blank" rel="noopener noreferrer">cdnjs</a>.</p>
+      </div>
+    </section>
+
+    <section class="bento-row" id="usage" aria-labelledby="usage-heading">
+      <h2 id="usage-heading">Usage</h2>
+      <div class="row-body">
+        <div class="code-group">
+          <span class="code-label">HTML</span>
+          <button type="button" class="copy-block" command="--copy" commandfor="docs-cmd-html">
+            <span class="docs-code mono"><code id="docs-cmd-html">&lt;img src="/images/hero.jpg" alt="Hero" data-ripples data-ripples-drop-radius="30"&gt;
+&lt;div class="banner" data-ripples data-ripples-perturbance="0.02"&gt;&lt;/div&gt;</code></span>
+            <span class="copy-icons" aria-hidden="true">
+              <svg class="copy-icon copy-icon--copy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2"/></svg>
+              <svg class="copy-icon copy-icon--check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+            </span>
+          </button>
+        </div>
+        <div class="code-group">
+          <span class="code-label">JavaScript</span>
+          <button type="button" class="copy-block" command="--copy" commandfor="docs-cmd-js">
+            <span class="docs-code mono"><code id="docs-cmd-js">import Ripples from 'ripples-js';
+
+const [ripples] = Ripples.init('#hero', {
+  perturbance: 0.05,
+  onReady: (instance) =&gt; console.log('ready', instance),
+  onError: (error) =&gt; console.warn(error),
+});</code></span>
+            <span class="copy-icons" aria-hidden="true">
+              <svg class="copy-icon copy-icon--copy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2"/></svg>
+              <svg class="copy-icon copy-icon--check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+            </span>
+          </button>
+        </div>
+        <div class="code-group">
+          <span class="code-label">React / Next.js</span>
+          <button type="button" class="copy-block" command="--copy" commandfor="docs-cmd-react">
+            <span class="docs-code mono"><code id="docs-cmd-react">import { useEffect, useRef } from 'react';
+import Ripples from 'ripples-js';
+
+export function RippleImage({ src, alt }: { src: string; alt: string }) {
+  const ref = useRef&lt;HTMLImageElement&gt;(null);
+
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    const [instance] = Ripples.init(ref.current, { preset: 'calm' });
+    return () =&gt; instance?.destroy();
+  }, []);
+
+  return &lt;img ref={ref} src={src} alt={alt} /&gt;;
+}</code></span>
+            <span class="copy-icons" aria-hidden="true">
+              <svg class="copy-icon copy-icon--copy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2"/></svg>
+              <svg class="copy-icon copy-icon--check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+            </span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="bento-row" id="comparison" aria-labelledby="compare-heading">
+      <h2 id="compare-heading">Ripples.js vs jquery.ripples</h2>
+      <div class="row-body">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Ripples.js</th>
+                <th>jquery.ripples</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Dependencies</td>
+                <td><strong>None</strong> (vanilla JS)</td>
+                <td>Requires jQuery</td>
+              </tr>
+              <tr>
+                <td>Graphics API</td>
+                <td><strong>WebGL 2</strong></td>
+                <td>WebGL 1 + <code>OES_texture_float</code></td>
+              </tr>
+              <tr>
+                <td>Elements</td>
+                <td><code>&lt;img&gt;</code>, <code>&lt;picture&gt;</code>, <code>&lt;video&gt;</code>, <code>&lt;canvas&gt;</code>, SVG, CSS background</td>
+                <td>CSS <code>background-image</code></td>
+              </tr>
+              <tr>
+                <td>TypeScript</td>
+                <td>Built-in types</td>
+                <td>Community types only</td>
+              </tr>
+              <tr>
+                <td>Lifecycle</td>
+                <td>Lazy init, <code>autoPause</code>, <code>releaseOnIdle</code>, LRU cap</td>
+                <td>Immediate context creation</td>
+              </tr>
+              <tr>
+                <td>Declarative init</td>
+                <td><code>data-ripples</code> &amp; presets</td>
+                <td>jQuery call only</td>
+              </tr>
+              <tr>
+                <td>Accessibility &amp; CSP</td>
+                <td><code>prefers-reduced-motion</code>, no injected <code>&lt;style&gt;</code></td>
+                <td>Legacy plugin behavior</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="bento-row" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">FAQ</h2>
+      <div class="row-body">
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Is Ripples.js a drop-in replacement for jquery.ripples without jQuery?</summary>
+            <div class="faq-answer">Ripples.js is a modern, zero-dependency vanilla JavaScript alternative built from scratch on WebGL 2. It keeps familiar options like <code>perturbance</code>, <code>dropRadius</code>, <code>resolution</code>, and <code>interactive</code>, while dropping the jQuery requirement and adding TypeScript types, presets, rain mode, and support for <code>img</code>, <code>picture</code>, <code>video</code>, <code>canvas</code>, and SVG elements.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Which browsers are supported?</summary>
+            <div class="faq-answer">Ripples.js supports Chrome 72+, Firefox 75+, and Safari 15+ (any browser with WebGL 2 and half-float render target support). You can check availability at runtime with <code>Ripples.isSupported()</code>. If WebGL 2 is unavailable, the original DOM stays untouched.</div>
+          </details>
+          <details class="faq-item">
+            <summary>How large is Ripples.js?</summary>
+            <div class="faq-answer">The minified bundle is ~56 KB (~15.7 KB gzipped) with zero external dependencies, available as both an ES module (<code>dist/ripples.min.mjs</code>) and a UMD script (<code>dist/ripples.umd.min.js</code>) on npm, JSR, unpkg, jsDelivr, and cdnjs.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Can I use Ripples.js with React or Next.js?</summary>
+            <div class="faq-answer">Yes. Attach a ref to an <code>img</code>, <code>video</code>, <code>canvas</code>, or container <code>div</code>, call <code>Ripples.init(ref.current, options)</code> inside <code>useEffect</code>, and return <code>() =&gt; instance?.destroy()</code> in the cleanup function.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Does it support video, animated canvas, and responsive picture elements?</summary>
+            <div class="faq-answer">Yes. Ripples.js wraps <code>img</code>, <code>picture</code>, <code>video</code>, and <code>canvas</code> elements automatically. For <code>video</code> and <code>canvas</code>, <code>live</code> defaults to <code>auto</code> so frames update while playing; for a static canvas, pass <code>live: false</code> and call <code>refresh()</code> after redrawing. For <code>picture</code>, source selection continues to work as expected.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Will multiple water ripple effects slow down the page or exhaust WebGL contexts?</summary>
+            <div class="faq-answer">No. By default, <code>lazy</code> is <code>true</code> (contexts are created on first interaction), <code>autoPause</code> stops the animation loop when ripples settle (0% CPU/GPU), <code>releaseOnIdle</code> frees idle contexts after 4 seconds, and <code>Ripples.maxContexts</code> (default <code>8</code>) caps active contexts by evicting the least recently used idle instance.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Why do cross-origin images fail to show ripples?</summary>
+            <div class="faq-answer">WebGL requires CORS headers (<code>Access-Control-Allow-Origin</code>) to read textures from another origin. If the remote server omits them, WebGL rejects the upload, <code>onError</code> fires, and the original media remains visible. You can configure CORS behavior with the <code>crossOrigin</code> option (<code>anonymous</code>, <code>use-credentials</code>, or <code>null</code>).</div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span>Ripples.js · MIT · Andrei Prokin</span>
+      <nav class="footer-links" aria-label="Project links">
+        <a href="https://github.com/qumeqa/ripples" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.npmjs.com/package/ripples-js" target="_blank" rel="noopener noreferrer">npm</a>
+        <a href="https://jsr.io/@qumeqa/ripples" target="_blank" rel="noopener noreferrer">JSR</a>
+        <a href="https://www.jsdelivr.com/package/npm/ripples-js" target="_blank" rel="noopener noreferrer">jsDelivr</a>
+        <a href="https://cdnjs.com/libraries/ripples-js" target="_blank" rel="noopener noreferrer">cdnjs</a>
+        <a href="https://github.com/qumeqa/ripples/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a>
+      </nav>
+    </footer>
+  </div>
+
   <dialog id="start-dialog" class="docs-dialog" closedby="any" aria-labelledby="start-title">
     <div class="docs-head">
-      <h1 id="start-title">Get started</h1>
+      <h2 id="start-title">Get started</h2>
       <button type="button" class="dialog-close" commandfor="start-dialog" command="close" aria-label="Close dialog" autofocus>
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
           <path d="M4 4l8 8M12 4l-8 8"/>
@@ -1938,6 +2545,8 @@ Ripples.init('#ripples');</code></span>
         return b;
       }
 
+      let firstMount = true;
+
       function mount() {
         if (animRaf) { cancelAnimationFrame(animRaf); animRaf = null; }
         if (mediaStream) {
@@ -1946,8 +2555,14 @@ Ripples.init('#ripples');</code></span>
         }
         if (instance) { instance.destroy(); instance = null; }
         note.textContent = '';
-        stage.innerHTML = '';
         extra.querySelectorAll('[data-mode-btn]').forEach((el) => el.remove());
+
+        const reusableImg = firstMount && mode === 'img' && !fileUrl && !svgMode && !demoPhotoBlocked
+          ? stage.querySelector('img')
+          : null;
+        firstMount = false;
+
+        if (!reusableImg) stage.innerHTML = '';
 
         const { w, h } = getStageSize();
         let imgA, imgB;
@@ -1959,11 +2574,17 @@ Ripples.init('#ripples');</code></span>
         let captionText = '';
 
         if (mode === 'img') {
-          const img = document.createElement('img');
-          img.alt = '';
-          img.src = (fileUrl && !fileIsVideo) ? fileUrl : (svgMode ? makeSvgUrl(w, h) : defaultPhoto);
-          stage.appendChild(img);
-          target = img;
+          if (reusableImg) {
+            target = reusableImg;
+          } else {
+            const img = document.createElement('img');
+            img.alt = (fileUrl && !fileIsVideo)
+              ? 'Custom image with interactive WebGL 2 water ripple effect'
+              : (svgMode ? 'Vector SVG with interactive WebGL 2 water ripple effect' : 'Interactive WebGL 2 water ripple effect demo on a photograph');
+            img.src = (fileUrl && !fileIsVideo) ? fileUrl : (svgMode ? makeSvgUrl(w, h) : defaultPhoto);
+            stage.appendChild(img);
+            target = img;
+          }
           captionText = (fileUrl && !fileIsVideo)
             ? 'Custom image'
             : (svgMode ? 'Vector SVG' : (demoPhotoBlocked ? 'Raster PNG' : 'Photo'));
@@ -1979,7 +2600,7 @@ Ripples.init('#ripples');</code></span>
           src.media = '(min-width: 1px)';
           const img = document.createElement('img');
           img.src = defaultPhoto;
-          img.alt = '';
+          img.alt = 'Responsive picture element with interactive WebGL 2 water ripple effect';
           pic.append(src, img);
           stage.appendChild(pic);
           target = pic;
@@ -2050,10 +2671,12 @@ Ripples.init('#ripples');</code></span>
           captionText = 'CSS background-image';
         }
 
-        const caption = document.createElement('span');
-        caption.className = 'stage-caption';
-        caption.textContent = captionText;
-        stage.appendChild(caption);
+        if (!reusableImg) {
+          const caption = document.createElement('span');
+          caption.className = 'stage-caption';
+          caption.textContent = captionText;
+          stage.appendChild(caption);
+        }
 
         lastStageW = stage.clientWidth;
         lastStageH = stage.clientHeight;
@@ -2145,11 +2768,11 @@ Ripples.init('#ripples');</code></span>
       });
 
       document.getElementById('btn-reset').addEventListener('click', () => {
-        const defaults = { perturbance: '0.05', dropRadius: '30', damping: '0.975', speed: '1', specular: '0.1' };
-        for (const [k, v] of Object.entries(defaults)) {
-          const input = document.getElementById(k);
-          input.value = v;
-          syncSlider(input, document.getElementById('val-' + k));
+        const defaults = Ripples.PRESETS.default;
+        for (const prop of paramProps) {
+          const input = document.getElementById(prop);
+          input.value = String(defaults[prop]);
+          syncSlider(input, document.getElementById('val-' + prop));
         }
         syncPresetSelect();
         rainCheck.checked = false;
@@ -2166,7 +2789,7 @@ Ripples.init('#ripples');</code></span>
         if (preset !== 'custom' && preset !== 'default') {
           lines.push(`  preset: '${preset}',`);
         } else {
-          const def = { perturbance: 0.05, dropRadius: 30, damping: 0.975, speed: 1, specular: 0.1 };
+          const def = Ripples.PRESETS.default;
           for (const prop of paramProps) {
             const val = +document.getElementById(prop).value;
             if (val !== def[prop]) lines.push(`  ${prop}: ${val},`);
